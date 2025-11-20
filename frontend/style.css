@@ -1,0 +1,1025 @@
+/* ========================================
+   Watch Together Platform - Styles
+   Created by: Souvik Patra
+   ======================================== */
+
+/* ========================================
+   CSS Custom Properties (Design System)
+   ======================================== */
+:root {
+  /* Colors - Light Mode */
+  --bg-primary: #f8f9fa;
+  --bg-secondary: #ffffff;
+  --bg-tertiary: #e9ecef;
+  --text-primary: #212529;
+  --text-secondary: #6c757d;
+  --text-tertiary: #adb5bd;
+  
+  /* Accent Colors */
+  --accent-primary: #6366f1;
+  --accent-primary-hover: #4f46e5;
+  --accent-secondary: #8b5cf6;
+  --accent-success: #10b981;
+  --accent-warning: #f59e0b;
+  --accent-error: #ef4444;
+  --accent-premium: #fbbf24;
+  
+  /* Glassmorphism */
+  --glass-bg: rgba(255, 255, 255, 0.1);
+  --glass-border: rgba(255, 255, 255, 0.2);
+  --glass-shadow: rgba(0, 0, 0, 0.1);
+  
+  /* Spacing */
+  --spacing-xs: 0.25rem;
+  --spacing-sm: 0.5rem;
+  --spacing-md: 1rem;
+  --spacing-lg: 1.5rem;
+  --spacing-xl: 2rem;
+  --spacing-2xl: 3rem;
+  
+  /* Typography */
+  --font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-size-xs: 0.75rem;
+  --font-size-sm: 0.875rem;
+  --font-size-base: 1rem;
+  --font-size-lg: 1.125rem;
+  --font-size-xl: 1.25rem;
+  --font-size-2xl: 1.5rem;
+  --font-size-3xl: 2rem;
+  --font-size-4xl: 2.5rem;
+  
+  /* Border Radius */
+  --radius-sm: 0.375rem;
+  --radius-md: 0.5rem;
+  --radius-lg: 0.75rem;
+  --radius-xl: 1rem;
+  --radius-full: 9999px;
+  
+  /* Transitions */
+  --transition-fast: 150ms ease;
+  --transition-base: 250ms ease;
+  --transition-slow: 350ms ease;
+  
+  /* Shadows */
+  --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+  --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+  --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+  --shadow-xl: 0 20px 25px -5px rgba(0, 0, 0, 0.1);
+}
+
+/* Dark Mode Colors */
+.dark-mode {
+  --bg-primary: #0f172a;
+  --bg-secondary: #1e293b;
+  --bg-tertiary: #334155;
+  --text-primary: #f1f5f9;
+  --text-secondary: #cbd5e1;
+  --text-tertiary: #94a3b8;
+  
+  --glass-bg: rgba(30, 41, 59, 0.6);
+  --glass-border: rgba(148, 163, 184, 0.1);
+  --glass-shadow: rgba(0, 0, 0, 0.3);
+}
+
+/* ========================================
+   Base Styles
+   ======================================== */
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html {
+  font-size: 16px;
+  scroll-behavior: smooth;
+}
+
+body {
+  font-family: var(--font-family);
+  font-size: var(--font-size-base);
+  line-height: 1.6;
+  color: var(--text-primary);
+  background: var(--bg-primary);
+  transition: background var(--transition-base), color var(--transition-base);
+  min-height: 100vh;
+}
+
+/* ========================================
+   Typography
+   ======================================== */
+h1, h2, h3, h4, h5, h6 {
+  font-weight: 600;
+  line-height: 1.2;
+  margin-bottom: var(--spacing-md);
+}
+
+h1 { font-size: var(--font-size-4xl); }
+h2 { font-size: var(--font-size-3xl); }
+h3 { font-size: var(--font-size-2xl); }
+
+a {
+  color: var(--accent-primary);
+  text-decoration: none;
+  transition: color var(--transition-fast);
+}
+
+a:hover {
+  color: var(--accent-primary-hover);
+}
+
+/* ========================================
+   Layout
+   ======================================== */
+.container {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0 var(--spacing-lg);
+}
+
+.container-fluid {
+  width: 100%;
+  padding: 0 var(--spacing-lg);
+}
+
+.hidden {
+  display: none !important;
+}
+
+/* ========================================
+   Header
+   ======================================== */
+.header {
+  background: var(--glass-bg);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border-bottom: 1px solid var(--glass-border);
+  padding: var(--spacing-md) 0;
+  position: sticky;
+  top: 0;
+  z-index: 1000;
+  box-shadow: var(--shadow-md);
+}
+
+.header-content {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.logo {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-sm);
+}
+
+.logo-icon {
+  font-size: var(--font-size-2xl);
+}
+
+.logo h1 {
+  font-size: var(--font-size-xl);
+  margin: 0;
+  background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.nav {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-md);
+}
+
+.user-info {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-sm);
+}
+
+.user-name {
+  font-weight: 500;
+  color: var(--text-primary);
+}
+
+/* ========================================
+   Buttons
+   ======================================== */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--spacing-sm) var(--spacing-lg);
+  font-size: var(--font-size-base);
+  font-weight: 500;
+  border: none;
+  border-radius: var(--radius-md);
+  cursor: pointer;
+  transition: all var(--transition-base);
+  text-decoration: none;
+  font-family: inherit;
+}
+
+.btn-primary {
+  background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
+  color: white;
+  box-shadow: var(--shadow-md);
+}
+
+.btn-primary:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-lg);
+}
+
+.btn-secondary {
+  background: var(--glass-bg);
+  backdrop-filter: blur(10px);
+  color: var(--text-primary);
+  border: 1px solid var(--glass-border);
+}
+
+.btn-secondary:hover {
+  background: var(--bg-tertiary);
+  border-color: var(--accent-primary);
+}
+
+.btn-large {
+  padding: var(--spacing-md) var(--spacing-xl);
+  font-size: var(--font-size-lg);
+}
+
+.btn-block {
+  width: 100%;
+}
+
+.icon-btn {
+  background: transparent;
+  border: none;
+  font-size: var(--font-size-xl);
+  cursor: pointer;
+  padding: var(--spacing-sm);
+  border-radius: var(--radius-md);
+  transition: background var(--transition-fast);
+}
+
+.icon-btn:hover {
+  background: var(--glass-bg);
+}
+
+/* ========================================
+   Badge
+   ======================================== */
+.badge {
+  display: inline-flex;
+  align-items: center;
+  padding: var(--spacing-xs) var(--spacing-sm);
+  font-size: var(--font-size-xs);
+  font-weight: 600;
+  border-radius: var(--radius-full);
+  background: linear-gradient(135deg, #fbbf24, #f59e0b);
+  color: #78350f;
+}
+
+/* ========================================
+   Main Content
+   ======================================== */
+.main {
+  min-height: calc(100vh - 80px);
+}
+
+/* ========================================
+   Landing Page
+   ======================================== */
+.landing-page {
+  padding: var(--spacing-2xl) 0;
+}
+
+.hero {
+  text-align: center;
+  padding: var(--spacing-2xl) 0;
+}
+
+.hero-title {
+  font-size: var(--font-size-4xl);
+  font-weight: 700;
+  margin-bottom: var(--spacing-md);
+  background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.hero-subtitle {
+  font-size: var(--font-size-lg);
+  color: var(--text-secondary);
+  margin-bottom: var(--spacing-xl);
+  max-width: 600px;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+.hero-actions {
+  display: flex;
+  gap: var(--spacing-md);
+  justify-content: center;
+  flex-wrap: wrap;
+}
+
+.features {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: var(--spacing-lg);
+  margin-top: var(--spacing-2xl);
+}
+
+.feature-card {
+  padding: var(--spacing-xl);
+  text-align: center;
+  transition: transform var(--transition-base);
+}
+
+.feature-card:hover {
+  transform: translateY(-5px);
+}
+
+.feature-icon {
+  font-size: 3rem;
+  display: block;
+  margin-bottom: var(--spacing-md);
+}
+
+.feature-card h3 {
+  margin-bottom: var(--spacing-sm);
+}
+
+.feature-card p {
+  color: var(--text-secondary);
+  font-size: var(--font-size-sm);
+}
+
+/* ========================================
+   Glassmorphism Effect
+   ======================================== */
+.glass {
+  background: var(--glass-bg);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius-xl);
+  box-shadow: 0 8px 32px 0 var(--glass-shadow);
+}
+
+/* ========================================
+   Room Controls
+   ======================================== */
+.room-controls {
+  padding: var(--spacing-2xl) 0;
+}
+
+.controls-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+  gap: var(--spacing-xl);
+}
+
+.control-card {
+  padding: var(--spacing-xl);
+}
+
+.control-card h3 {
+  margin-bottom: var(--spacing-lg);
+  color: var(--text-primary);
+}
+
+/* ========================================
+   Forms
+   ======================================== */
+.form-group {
+  margin-bottom: var(--spacing-lg);
+}
+
+.form-group label {
+  display: block;
+  margin-bottom: var(--spacing-sm);
+  font-weight: 500;
+  color: var(--text-primary);
+}
+
+.form-group input,
+.form-group select {
+  width: 100%;
+  padding: var(--spacing-sm) var(--spacing-md);
+  font-size: var(--font-size-base);
+  font-family: inherit;
+  background: var(--bg-secondary);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius-md);
+  color: var(--text-primary);
+  transition: all var(--transition-fast);
+}
+
+.form-group input:focus,
+.form-group select:focus {
+  outline: none;
+  border-color: var(--accent-primary);
+  box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.1);
+}
+
+.form-group small {
+  display: block;
+  margin-top: var(--spacing-xs);
+  font-size: var(--font-size-xs);
+  color: var(--text-tertiary);
+}
+
+.checkbox-group label {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-sm);
+  cursor: pointer;
+}
+
+.checkbox-group input[type="checkbox"] {
+  width: auto;
+  cursor: pointer;
+}
+
+/* ========================================
+   Room View
+   ======================================== */
+.room-view {
+  padding: var(--spacing-lg) 0;
+}
+
+.room-header {
+  padding: var(--spacing-lg);
+  margin-bottom: var(--spacing-lg);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--spacing-md);
+}
+
+.room-info h2 {
+  margin-bottom: var(--spacing-sm);
+}
+
+.room-meta {
+  display: flex;
+  gap: var(--spacing-lg);
+  font-size: var(--font-size-sm);
+  color: var(--text-secondary);
+}
+
+.room-id strong {
+  color: var(--accent-primary);
+  font-weight: 600;
+}
+
+.room-content {
+  display: grid;
+  grid-template-columns: 1fr 400px;
+  gap: var(--spacing-lg);
+}
+
+/* ========================================
+   Video Section
+   ======================================== */
+.video-section {
+  min-height: 500px;
+}
+
+.video-container {
+  padding: var(--spacing-md);
+  position: relative;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+}
+
+.video-container iframe,
+.video-container video {
+  width: 100%;
+  height: 100%;
+  border-radius: var(--radius-md);
+}
+
+.video-placeholder {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  color: var(--text-secondary);
+}
+
+.placeholder-icon {
+  font-size: 4rem;
+  margin-bottom: var(--spacing-md);
+}
+
+/* ========================================
+   Chat Section
+   ======================================== */
+.chat-container {
+  display: flex;
+  flex-direction: column;
+  height: 600px;
+  padding: var(--spacing-lg);
+}
+
+.chat-header {
+  margin-bottom: var(--spacing-md);
+  padding-bottom: var(--spacing-md);
+  border-bottom: 1px solid var(--glass-border);
+}
+
+.chat-header h3 {
+  margin: 0;
+}
+
+.chat-messages {
+  flex: 1;
+  overflow-y: auto;
+  margin-bottom: var(--spacing-md);
+  padding-right: var(--spacing-sm);
+}
+
+.chat-messages::-webkit-scrollbar {
+  width: 6px;
+}
+
+.chat-messages::-webkit-scrollbar-track {
+  background: var(--bg-tertiary);
+  border-radius: var(--radius-full);
+}
+
+.chat-messages::-webkit-scrollbar-thumb {
+  background: var(--accent-primary);
+  border-radius: var(--radius-full);
+}
+
+.chat-message {
+  margin-bottom: var(--spacing-md);
+  padding: var(--spacing-sm) var(--spacing-md);
+  background: var(--bg-secondary);
+  border-radius: var(--radius-md);
+  border-left: 3px solid var(--accent-primary);
+  animation: slideIn 0.3s ease;
+}
+
+@keyframes slideIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.chat-message-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: var(--spacing-xs);
+}
+
+.chat-username {
+  font-weight: 600;
+  color: var(--accent-primary);
+  font-size: var(--font-size-sm);
+}
+
+.chat-timestamp {
+  font-size: var(--font-size-xs);
+  color: var(--text-tertiary);
+}
+
+.chat-text {
+  color: var(--text-primary);
+  word-wrap: break-word;
+}
+
+.chat-form {
+  display: flex;
+  gap: var(--spacing-sm);
+}
+
+.chat-form input {
+  flex: 1;
+}
+
+/* ========================================
+   Modal
+   ======================================== */
+.modal {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 2000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--spacing-lg);
+}
+
+.modal-overlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(0, 0, 0, 0.7);
+  backdrop-filter: blur(5px);
+}
+
+.modal-content {
+  position: relative;
+  width: 100%;
+  max-width: 450px;
+  padding: var(--spacing-xl);
+  animation: modalSlideIn 0.3s ease;
+}
+
+@keyframes modalSlideIn {
+  from {
+    opacity: 0;
+    transform: translateY(-20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.modal-close {
+  position: absolute;
+  top: var(--spacing-md);
+  right: var(--spacing-md);
+  background: transparent;
+  border: none;
+  font-size: var(--font-size-2xl);
+  color: var(--text-secondary);
+  cursor: pointer;
+  transition: color var(--transition-fast);
+}
+
+.modal-close:hover {
+  color: var(--text-primary);
+}
+
+.modal-header {
+  margin-bottom: var(--spacing-lg);
+}
+
+.modal-header h2 {
+  margin: 0;
+}
+
+.auth-form {
+  display: flex;
+  flex-direction: column;
+}
+
+.form-footer {
+  margin-top: var(--spacing-md);
+  text-align: center;
+  font-size: var(--font-size-sm);
+  color: var(--text-secondary);
+}
+
+/* ========================================
+   Toast Notification
+   ======================================== */
+.toast {
+  position: fixed;
+  bottom: var(--spacing-xl);
+  right: var(--spacing-xl);
+  padding: var(--spacing-md) var(--spacing-xl);
+  background: var(--glass-bg);
+  backdrop-filter: blur(20px);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-xl);
+  color: var(--text-primary);
+  font-weight: 500;
+  z-index: 3000;
+  animation: toastSlideIn 0.3s ease;
+}
+
+@keyframes toastSlideIn {
+  from {
+    opacity: 0;
+    transform: translateX(100px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+.toast.success {
+  border-left: 4px solid var(--accent-success);
+}
+
+.toast.error {
+  border-left: 4px solid var(--accent-error);
+}
+
+.toast.warning {
+  border-left: 4px solid var(--accent-warning);
+}
+
+/* ========================================
+   Responsive Design
+   ======================================== */
+@media (max-width: 1024px) {
+  .room-content {
+    grid-template-columns: 1fr;
+  }
+  
+  .chat-container {
+    height: 400px;
+  }
+}
+
+@media (max-width: 768px) {
+  .hero-title {
+    font-size: var(--font-size-3xl);
+  }
+  
+  .controls-grid {
+    grid-template-columns: 1fr;
+  }
+  
+  .features {
+    grid-template-columns: 1fr;
+  }
+  
+  .room-header {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}
+
+@media (max-width: 480px) {
+  .hero-actions {
+    flex-direction: column;
+    width: 100%;
+  }
+  
+  .hero-actions .btn {
+    width: 100%;
+  }
+  
+  .modal-content {
+    padding: var(--spacing-lg);
+  }
+}
+/ *   = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = =  
+       B r o w s e   V i d e o s   S e c t i o n  
+       = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = =   * /  
+ . b r o w s e - v i d e o s   {  
+         p a d d i n g :   v a r ( - - s p a c i n g - 2 x l )   0 ;  
+ }  
+  
+ . s e c t i o n - h e a d e r   {  
+         t e x t - a l i g n :   c e n t e r ;  
+         m a r g i n - b o t t o m :   v a r ( - - s p a c i n g - 2 x l ) ;  
+ }  
+  
+ . s e c t i o n - h e a d e r   h 2   {  
+         m a r g i n - b o t t o m :   v a r ( - - s p a c i n g - s m ) ;  
+ }  
+  
+ . s e c t i o n - h e a d e r   p   {  
+         c o l o r :   v a r ( - - t e x t - s e c o n d a r y ) ;  
+         f o n t - s i z e :   v a r ( - - f o n t - s i z e - l g ) ;  
+ }  
+  
+ . v i d e o s - g r i d   {  
+         d i s p l a y :   g r i d ;  
+         g r i d - t e m p l a t e - c o l u m n s :   r e p e a t ( a u t o - f i l l ,   m i n m a x ( 3 0 0 p x ,   1 f r ) ) ;  
+         g a p :   v a r ( - - s p a c i n g - l g ) ;  
+ }  
+  
+ . v i d e o - c a r d   {  
+         b a c k g r o u n d :   v a r ( - - g l a s s - b g ) ;  
+         b a c k d r o p - f i l t e r :   b l u r ( 2 0 p x ) ;  
+         b o r d e r :   1 p x   s o l i d   v a r ( - - g l a s s - b o r d e r ) ;  
+         b o r d e r - r a d i u s :   v a r ( - - r a d i u s - x l ) ;  
+         o v e r f l o w :   h i d d e n ;  
+         t r a n s i t i o n :   t r a n s f o r m   v a r ( - - t r a n s i t i o n - b a s e ) ,   b o x - s h a d o w   v a r ( - - t r a n s i t i o n - b a s e ) ;  
+         c u r s o r :   p o i n t e r ;  
+ }  
+  
+ . v i d e o - c a r d : h o v e r   {  
+         t r a n s f o r m :   t r a n s l a t e Y ( - 5 p x ) ;  
+         b o x - s h a d o w :   v a r ( - - s h a d o w - x l ) ;  
+ }  
+  
+ . v i d e o - t h u m b n a i l   {  
+         w i d t h :   1 0 0 % ;  
+         a s p e c t - r a t i o :   1 6   /   9 ;  
+         o b j e c t - f i t :   c o v e r ;  
+         b a c k g r o u n d :   v a r ( - - b g - t e r t i a r y ) ;  
+ }  
+  
+ . v i d e o - i n f o   {  
+         p a d d i n g :   v a r ( - - s p a c i n g - m d ) ;  
+ }  
+  
+ . v i d e o - t i t l e   {  
+         f o n t - s i z e :   v a r ( - - f o n t - s i z e - l g ) ;  
+         f o n t - w e i g h t :   6 0 0 ;  
+         m a r g i n - b o t t o m :   v a r ( - - s p a c i n g - s m ) ;  
+         c o l o r :   v a r ( - - t e x t - p r i m a r y ) ;  
+         d i s p l a y :   - w e b k i t - b o x ;  
+         - w e b k i t - l i n e - c l a m p :   2 ;  
+         - w e b k i t - b o x - o r i e n t :   v e r t i c a l ;  
+         o v e r f l o w :   h i d d e n ;  
+ }  
+  
+ . v i d e o - d e s c r i p t i o n   {  
+         f o n t - s i z e :   v a r ( - - f o n t - s i z e - s m ) ;  
+         c o l o r :   v a r ( - - t e x t - s e c o n d a r y ) ;  
+         m a r g i n - b o t t o m :   v a r ( - - s p a c i n g - m d ) ;  
+         d i s p l a y :   - w e b k i t - b o x ;  
+         - w e b k i t - l i n e - c l a m p :   2 ;  
+         - w e b k i t - b o x - o r i e n t :   v e r t i c a l ;  
+         o v e r f l o w :   h i d d e n ;  
+ }  
+  
+ . v i d e o - m e t a   {  
+         d i s p l a y :   f l e x ;  
+         j u s t i f y - c o n t e n t :   s p a c e - b e t w e e n ;  
+         a l i g n - i t e m s :   c e n t e r ;  
+         f o n t - s i z e :   v a r ( - - f o n t - s i z e - s m ) ;  
+         c o l o r :   v a r ( - - t e x t - t e r t i a r y ) ;  
+ }  
+  
+ . v i d e o - s t a t s   {  
+         d i s p l a y :   f l e x ;  
+         g a p :   v a r ( - - s p a c i n g - m d ) ;  
+ }  
+  
+ . v i d e o - s t a t   {  
+         d i s p l a y :   f l e x ;  
+         a l i g n - i t e m s :   c e n t e r ;  
+         g a p :   v a r ( - - s p a c i n g - x s ) ;  
+ }  
+  
+ . v i d e o - a u t h o r   {  
+         f o n t - w e i g h t :   5 0 0 ;  
+         c o l o r :   v a r ( - - a c c e n t - p r i m a r y ) ;  
+ }  
+  
+ / *   L o a d i n g   a n d   E m p t y   S t a t e s   * /  
+ . l o a d i n g - s t a t e ,  
+ . e m p t y - s t a t e   {  
+         t e x t - a l i g n :   c e n t e r ;  
+         p a d d i n g :   v a r ( - - s p a c i n g - 2 x l ) ;  
+         c o l o r :   v a r ( - - t e x t - s e c o n d a r y ) ;  
+ }  
+  
+ . l o a d i n g - s p i n n e r ,  
+ . e m p t y - i c o n   {  
+         f o n t - s i z e :   3 r e m ;  
+         d i s p l a y :   b l o c k ;  
+         m a r g i n - b o t t o m :   v a r ( - - s p a c i n g - m d ) ;  
+ }  
+  
+ . l o a d i n g - s p i n n e r   {  
+         a n i m a t i o n :   s p i n   2 s   l i n e a r   i n f i n i t e ;  
+ }  
+  
+ @ k e y f r a m e s   s p i n   {  
+         f r o m   {  
+                 t r a n s f o r m :   r o t a t e ( 0 d e g ) ;  
+         }  
+  
+         t o   {  
+                 t r a n s f o r m :   r o t a t e ( 3 6 0 d e g ) ;  
+         }  
+ }  
+  
+ / *   = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = =  
+       V i d e o   D e t a i l   M o d a l  
+       = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = =   * /  
+ . v i d e o - m o d a l - c o n t e n t   {  
+         m a x - w i d t h :   8 0 0 p x ;  
+ }  
+  
+ . v i d e o - d e t a i l   {  
+         d i s p l a y :   f l e x ;  
+         f l e x - d i r e c t i o n :   c o l u m n ;  
+         g a p :   v a r ( - - s p a c i n g - l g ) ;  
+ }  
+  
+ . v i d e o - d e t a i l - h e a d e r   h 2   {  
+         m a r g i n - b o t t o m :   v a r ( - - s p a c i n g - s m ) ;  
+ }  
+  
+ . v i d e o - d e t a i l - m e t a   {  
+         d i s p l a y :   f l e x ;  
+         g a p :   v a r ( - - s p a c i n g - l g ) ;  
+         f o n t - s i z e :   v a r ( - - f o n t - s i z e - s m ) ;  
+         c o l o r :   v a r ( - - t e x t - s e c o n d a r y ) ;  
+         m a r g i n - b o t t o m :   v a r ( - - s p a c i n g - m d ) ;  
+ }  
+  
+ . v i d e o - d e t a i l - d e s c r i p t i o n   {  
+         c o l o r :   v a r ( - - t e x t - p r i m a r y ) ;  
+         l i n e - h e i g h t :   1 . 6 ;  
+         m a r g i n - b o t t o m :   v a r ( - - s p a c i n g - l g ) ;  
+ }  
+  
+ . v i d e o - d e t a i l - a c t i o n s   {  
+         d i s p l a y :   f l e x ;  
+         g a p :   v a r ( - - s p a c i n g - m d ) ;  
+         f l e x - w r a p :   w r a p ;  
+ }  
+  
+ . l i k e - b t n   {  
+         d i s p l a y :   i n l i n e - f l e x ;  
+         a l i g n - i t e m s :   c e n t e r ;  
+         g a p :   v a r ( - - s p a c i n g - s m ) ;  
+         p a d d i n g :   v a r ( - - s p a c i n g - s m )   v a r ( - - s p a c i n g - l g ) ;  
+         b a c k g r o u n d :   v a r ( - - g l a s s - b g ) ;  
+         b o r d e r :   1 p x   s o l i d   v a r ( - - g l a s s - b o r d e r ) ;  
+         b o r d e r - r a d i u s :   v a r ( - - r a d i u s - m d ) ;  
+         c u r s o r :   p o i n t e r ;  
+         t r a n s i t i o n :   a l l   v a r ( - - t r a n s i t i o n - b a s e ) ;  
+         f o n t - s i z e :   v a r ( - - f o n t - s i z e - b a s e ) ;  
+         c o l o r :   v a r ( - - t e x t - p r i m a r y ) ;  
+ }  
+  
+ . l i k e - b t n : h o v e r   {  
+         b a c k g r o u n d :   v a r ( - - b g - t e r t i a r y ) ;  
+         b o r d e r - c o l o r :   v a r ( - - a c c e n t - e r r o r ) ;  
+ }  
+  
+ . l i k e - b t n . l i k e d   {  
+         b a c k g r o u n d :   v a r ( - - a c c e n t - e r r o r ) ;  
+         b o r d e r - c o l o r :   v a r ( - - a c c e n t - e r r o r ) ;  
+         c o l o r :   w h i t e ;  
+ }  
+  
+ / *   = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = =  
+       A d m i n   F o r m  
+       = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = =   * /  
+ . a d m i n - f o r m   t e x t a r e a   {  
+         w i d t h :   1 0 0 % ;  
+         p a d d i n g :   v a r ( - - s p a c i n g - s m )   v a r ( - - s p a c i n g - m d ) ;  
+         f o n t - s i z e :   v a r ( - - f o n t - s i z e - b a s e ) ;  
+         f o n t - f a m i l y :   i n h e r i t ;  
+         b a c k g r o u n d :   v a r ( - - b g - s e c o n d a r y ) ;  
+         b o r d e r :   1 p x   s o l i d   v a r ( - - g l a s s - b o r d e r ) ;  
+         b o r d e r - r a d i u s :   v a r ( - - r a d i u s - m d ) ;  
+         c o l o r :   v a r ( - - t e x t - p r i m a r y ) ;  
+         r e s i z e :   v e r t i c a l ;  
+         t r a n s i t i o n :   a l l   v a r ( - - t r a n s i t i o n - f a s t ) ;  
+ }  
+  
+ . a d m i n - f o r m   t e x t a r e a : f o c u s   {  
+         o u t l i n e :   n o n e ;  
+         b o r d e r - c o l o r :   v a r ( - - a c c e n t - p r i m a r y ) ;  
+         b o x - s h a d o w :   0   0   0   3 p x   r g b a ( 9 9 ,   1 0 2 ,   2 4 1 ,   0 . 1 ) ;  
+ }  
+  
+ / *   = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = =  
+       R e s p o n s i v e   U p d a t e s  
+       = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = =   * /  
+ @ m e d i a   ( m a x - w i d t h :   7 6 8 p x )   {  
+         . v i d e o s - g r i d   {  
+                 g r i d - t e m p l a t e - c o l u m n s :   r e p e a t ( a u t o - f i l l ,   m i n m a x ( 2 5 0 p x ,   1 f r ) ) ;  
+         }  
+  
+         . v i d e o - m o d a l - c o n t e n t   {  
+                 m a x - w i d t h :   1 0 0 % ;  
+         }  
+  
+         . n a v   {  
+                 f l e x - w r a p :   w r a p ;  
+         }  
+ }  
+  
+ @ m e d i a   ( m a x - w i d t h :   4 8 0 p x )   {  
+         . v i d e o s - g r i d   {  
+                 g r i d - t e m p l a t e - c o l u m n s :   1 f r ;  
+         }  
+  
+         . v i d e o - d e t a i l - a c t i o n s   {  
+                 f l e x - d i r e c t i o n :   c o l u m n ;  
+         }  
+  
+         . v i d e o - d e t a i l - a c t i o n s   . b t n   {  
+                 w i d t h :   1 0 0 % ;  
+         }  
+ }  
+ 

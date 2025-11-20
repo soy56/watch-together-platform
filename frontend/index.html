@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Watch Together Platform - Synchronized video streaming with friends in real-time">
+    <meta name="author" content="Souvik Patra">
+    <title>🎬 Watch Together Platform</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+</head>
+
+<body class="dark-mode">
+    <!-- Header -->
+    <header class="header">
+        <div class="container">
+            <div class="header-content">
+                <div class="logo">
+                    <span class="logo-icon">🎬</span>
+                    <h1>Watch Together</h1>
+                </div>
+                <nav class="nav">
+                    <button id="browseVideosBtn" class="btn btn-secondary hidden">📺 Browse Videos</button>
+                    <button id="adminPanelBtn" class="btn btn-secondary hidden">⚙️ Admin Panel</button>
+                    <button id="darkModeToggle" class="icon-btn" aria-label="Toggle dark mode">
+                        <span class="icon">🌙</span>
+                    </button>
+                    <div id="userInfo" class="user-info hidden">
+                        <span id="userName" class="user-name"></span>
+                        <span id="userBadge" class="badge hidden">⭐ Premium</span>
+                        <button id="logoutBtn" class="btn btn-secondary">Logout</button>
+                    </div>
+                    <button id="loginBtn" class="btn btn-primary">Login</button>
+                </nav>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="main">
+        <!-- Landing Page -->
+        <section id="landingPage" class="landing-page">
+            <div class="container">
+                <div class="hero">
+                    <h2 class="hero-title">Watch Videos Together in Perfect Sync</h2>
+                    <p class="hero-subtitle">Create rooms, invite friends, and enjoy synchronized video streaming with
+                        real-time chat</p>
+                    <div class="hero-actions">
+                        <button id="getStartedBtn" class="btn btn-primary btn-large">Get Started</button>
+                        <button id="joinRoomBtnHero" class="btn btn-secondary btn-large">Join Room</button>
+                    </div>
+                </div>
+                <div class="features">
+                    <div class="feature-card glass">
+                        <span class="feature-icon">⚡</span>
+                        <h3>Real-time Sync</h3>
+                        <p>Perfect video synchronization across all participants</p>
+                    </div>
+                    <div class="feature-card glass">
+                        <span class="feature-icon">💬</span>
+                        <h3>Live Chat</h3>
+                        <p>Chat with friends while watching together</p>
+                    </div>
+                    <div class="feature-card glass">
+                        <span class="feature-icon">🔒</span>
+                        <h3>Private Rooms</h3>
+                        <p>Create password-protected rooms (Premium)</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Browse Videos Section -->
+        <section id="browseVideos" class="browse-videos hidden">
+            <div class="container">
+                <div class="section-header">
+                    <h2>🎬 Browse Videos</h2>
+                    <p>Watch amazing videos posted by our admins</p>
+                </div>
+                <div id="videosGrid" class="videos-grid">
+                    <!-- Videos will be loaded here dynamically -->
+                </div>
+                <div id="videosLoading" class="loading-state">
+                    <span class="loading-spinner">⏳</span>
+                    <p>Loading videos...</p>
+                </div>
+                <div id="videosEmpty" class="empty-state hidden">
+                    <span class="empty-icon">📭</span>
+                    <p>No videos available yet</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Room Controls -->
+        <section id="roomControls" class="room-controls hidden">
+            <div class="container">
+                <div class="controls-grid">
+                    <div class="control-card glass">
+                        <h3>Create Room</h3>
+                        <form id="createRoomForm">
+                            <div class="form-group">
+                                <label for="roomName">Room Name</label>
+                                <input type="text" id="roomName" placeholder="My Awesome Room" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="videoUrl">Video URL</label>
+                                <input type="url" id="videoUrl" placeholder="https://youtube.com/watch?v=..." required>
+                                <small>Supports YouTube and direct video URLs (MP4, WebM)</small>
+                            </div>
+                            <div class="form-group checkbox-group">
+                                <label>
+                                    <input type="checkbox" id="isPrivate">
+                                    <span>Private Room (Premium Only)</span>
+                                </label>
+                            </div>
+                            <div class="form-group" id="passwordGroup" style="display: none;">
+                                <label for="roomPassword">Room Password</label>
+                                <input type="password" id="roomPassword" placeholder="Enter password">
+                            </div>
+                            <button type="submit" class="btn btn-primary btn-block">Create Room</button>
+                        </form>
+                    </div>
+                    <div class="control-card glass">
+                        <h3>Join Room</h3>
+                        <form id="joinRoomForm">
+                            <div class="form-group">
+                                <label for="joinRoomId">Room ID</label>
+                                <input type="text" id="joinRoomId" placeholder="ABC123" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="joinRoomPassword">Password (if private)</label>
+                                <input type="password" id="joinRoomPassword" placeholder="Optional">
+                            </div>
+                            <button type="submit" class="btn btn-primary btn-block">Join Room</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Room View -->
+        <section id="roomView" class="room-view hidden">
+            <div class="container-fluid">
+                <div class="room-header glass">
+                    <div class="room-info">
+                        <h2 id="currentRoomName">Room Name</h2>
+                        <div class="room-meta">
+                            <span class="room-id">Room ID: <strong id="currentRoomId"></strong></span>
+                            <span class="participant-count">👥 <span id="participantCount">1</span></span>
+                        </div>
+                    </div>
+                    <button id="leaveRoomBtn" class="btn btn-secondary">Leave Room</button>
+                </div>
+                <div class="room-content">
+                    <div class="video-section">
+                        <div class="video-container glass">
+                            <div id="videoPlayer"></div>
+                            <div id="videoPlaceholder" class="video-placeholder">
+                                <span class="placeholder-icon">🎬</span>
+                                <p>Loading video...</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="chat-section">
+                        <div class="chat-container glass">
+                            <div class="chat-header">
+                                <h3>💬 Chat</h3>
+                            </div>
+                            <div id="chatMessages" class="chat-messages"></div>
+                            <form id="chatForm" class="chat-form">
+                                <input type="text" id="chatInput" placeholder="Type a message..." required>
+                                <button type="submit" class="btn btn-primary">Send</button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Auth Modal -->
+    <div id="authModal" class="modal hidden">
+        <div class="modal-overlay"></div>
+        <div class="modal-content glass">
+            <button class="modal-close" aria-label="Close modal">&times;</button>
+            <div class="modal-header">
+                <h2 id="authModalTitle">Login</h2>
+            </div>
+            <div class="modal-body">
+                <!-- Login Form -->
+                <form id="loginForm" class="auth-form">
+                    <div class="form-group">
+                        <label for="loginEmail">Email</label>
+                        <input type="email" id="loginEmail" placeholder="you@example.com" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="loginPassword">Password</label>
+                        <input type="password" id="loginPassword" placeholder="••••••••" required>
+                    </div>
+                    <button type="submit" class="btn btn-primary btn-block">Login</button>
+                    <p class="form-footer">
+                        Don't have an account?
+                        <a href="#" id="showRegisterLink">Register</a>
+                    </p>
+                </form>
+
+                <!-- Register Form -->
+                <form id="registerForm" class="auth-form hidden">
+                    <div class="form-group">
+                        <label for="registerName">Name</label>
+                        <input type="text" id="registerName" placeholder="Your Name" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="registerEmail">Email</label>
+                        <input type="email" id="registerEmail" placeholder="you@example.com" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="registerPassword">Password</label>
+                        <input type="password" id="registerPassword" placeholder="••••••••" minlength="6" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="accountType">Account Type</label>
+                        <select id="accountType" required>
+                            <option value="normal">Normal (Free)</option>
+                            <option value="premium">Premium (⭐ All Features)</option>
+                        </select>
+                    </div>
+                    <button type="submit" class="btn btn-primary btn-block">Register</button>
+                    <p class="form-footer">
+                        Already have an account?
+                        <a href="#" id="showLoginLink">Login</a>
+                    </p>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Admin Panel Modal -->
+    <div id="adminModal" class="modal hidden">
+        <div class="modal-overlay"></div>
+        <div class="modal-content glass">
+            <button class="modal-close admin-modal-close" aria-label="Close modal">&times;</button>
+            <div class="modal-header">
+                <h2>⚙️ Admin Panel - Post Video</h2>
+            </div>
+            <div class="modal-body">
+                <form id="adminPostVideoForm" class="admin-form">
+                    <div class="form-group">
+                        <label for="adminVideoTitle">Video Title</label>
+                        <input type="text" id="adminVideoTitle" placeholder="Awesome Video Title" required
+                            maxlength="100">
+                    </div>
+                    <div class="form-group">
+                        <label for="adminVideoDescription">Description</label>
+                        <textarea id="adminVideoDescription" placeholder="Describe your video..." required
+                            maxlength="500" rows="3"></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label for="adminVideoUrl">Video URL</label>
+                        <input type="url" id="adminVideoUrl" placeholder="https://youtube.com/watch?v=..." required>
+                        <small>YouTube or direct video URL (MP4, WebM)</small>
+                    </div>
+                    <div class="form-group">
+                        <label for="adminVideoThumbnail">Thumbnail URL (Optional)</label>
+                        <input type="url" id="adminVideoThumbnail" placeholder="https://example.com/thumbnail.jpg">
+                        <small>Leave empty for default placeholder</small>
+                    </div>
+                    <button type="submit" class="btn btn-primary btn-block">📤 Post Video</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Video Detail Modal -->
+    <div id="videoModal" class="modal hidden">
+        <div class="modal-overlay"></div>
+        <div class="modal-content glass video-modal-content">
+            <button class="modal-close video-modal-close" aria-label="Close modal">&times;</button>
+            <div class="modal-body">
+                <div id="videoDetailContent">
+                    <!-- Video details will be loaded here -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Notification Toast -->
+    <div id="toast" class="toast hidden">
+        <span id="toastMessage"></span>
+    </div>
+
+    <!-- Scripts -->
+    <script src="https://cdn.socket.io/4.5.4/socket.io.min.js"></script>
+    <script src="app.js"></script>
+</body>
+
+</html>
