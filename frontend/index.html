@@ -287,6 +287,154 @@
         </div>
     </div>
 
+    </section>
+
+    <!-- Room View -->
+    <section id="roomView" class="room-view hidden">
+        <div class="container-fluid">
+            <div class="room-header glass">
+                <div class="room-info">
+                    <h2 id="currentRoomName">Room Name</h2>
+                    <div class="room-meta">
+                        <span class="room-id">Room ID: <strong id="currentRoomId"></strong></span>
+                        <span class="participant-count">👥 <span id="participantCount">1</span></span>
+                    </div>
+                </div>
+                <button id="leaveRoomBtn" class="btn btn-secondary">Leave Room</button>
+            </div>
+            <div class="room-content">
+                <div class="video-section">
+                    <div class="video-container glass">
+                        <div id="videoPlayer"></div>
+                        <div id="videoPlaceholder" class="video-placeholder">
+                            <span class="placeholder-icon">🎬</span>
+                            <p>Loading video...</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="chat-section">
+                    <div class="chat-container glass">
+                        <div class="chat-header">
+                            <h3>💬 Chat</h3>
+                        </div>
+                        <div id="chatMessages" class="chat-messages"></div>
+                        <form id="chatForm" class="chat-form">
+                            <input type="text" id="chatInput" placeholder="Type a message..." required>
+                            <button type="submit" class="btn btn-primary">Send</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+    </main>
+
+    <!-- Auth Modal -->
+    <div id="authModal" class="modal hidden">
+        <div class="modal-overlay"></div>
+        <div class="modal-content glass">
+            <button class="modal-close" aria-label="Close modal">&times;</button>
+            <div class="modal-header">
+                <h2 id="authModalTitle">Login</h2>
+            </div>
+            <div class="modal-body">
+                <!-- Login Form -->
+                <form id="loginForm" class="auth-form">
+                    <div class="form-group">
+                        <label for="loginEmail">Email</label>
+                        <input type="email" id="loginEmail" placeholder="you@example.com" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="loginPassword">Password</label>
+                        <input type="password" id="loginPassword" placeholder="••••••••" required>
+                    </div>
+                    <button type="submit" class="btn btn-primary btn-block">Login</button>
+                    <p class="form-footer">
+                        Don't have an account?
+                        <a href="#" id="showRegisterLink">Register</a>
+                    </p>
+                </form>
+
+                <!-- Register Form -->
+                <form id="registerForm" class="auth-form hidden">
+                    <div class="form-group">
+                        <label for="registerName">Name</label>
+                        <input type="text" id="registerName" placeholder="Your Name" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="registerEmail">Email</label>
+                        <input type="email" id="registerEmail" placeholder="you@example.com" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="registerPassword">Password</label>
+                        <input type="password" id="registerPassword" placeholder="••••••••" minlength="6" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="accountType">Account Type</label>
+                        <select id="accountType" required>
+                            <option value="normal">Normal (Free)</option>
+                            <option value="premium">Premium (⭐ All Features)</option>
+                        </select>
+                    </div>
+                    <button type="submit" class="btn btn-primary btn-block">Register</button>
+                    <p class="form-footer">
+                        Already have an account?
+                        <a href="#" id="showLoginLink">Login</a>
+                    </p>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Admin Panel Modal -->
+    <div id="adminModal" class="modal hidden">
+        <div class="modal-overlay"></div>
+        <div class="modal-content glass">
+            <button class="modal-close admin-modal-close" aria-label="Close modal">&times;</button>
+            <div class="modal-header">
+                <h2>⚙️ Admin Panel - Post Video</h2>
+            </div>
+            <div class="modal-body">
+                <form id="adminPostVideoForm" class="admin-form">
+                    <div class="form-group">
+                        <label for="adminVideoTitle">Video Title</label>
+                        <input type="text" id="adminVideoTitle" placeholder="Awesome Video Title" required
+                            maxlength="100">
+                    </div>
+                    <div class="form-group">
+                        <label for="adminVideoDescription">Description</label>
+                        <textarea id="adminVideoDescription" placeholder="Describe your video..." required
+                            maxlength="500" rows="3"></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label for="adminVideoUrl">Video URL</label>
+                        <input type="url" id="adminVideoUrl" placeholder="https://youtube.com/watch?v=..." required>
+                        <small>YouTube or direct video URL (MP4, WebM)</small>
+                    </div>
+                    <div class="form-group">
+                        <label for="adminVideoThumbnail">Thumbnail URL (Optional)</label>
+                        <input type="url" id="adminVideoThumbnail" placeholder="https://example.com/thumbnail.jpg">
+                        <small>Leave empty for default placeholder</small>
+                    </div>
+                    <button type="submit" class="btn btn-primary btn-block">📤 Post Video</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Video Detail Modal -->
+    <div id="videoModal" class="modal hidden">
+        <div class="modal-overlay"></div>
+        <div class="modal-content glass video-modal-content">
+            <button class="modal-close video-modal-close" aria-label="Close modal">&times;</button>
+            <div class="modal-body">
+                <div id="videoDetailContent">
+                    <!-- Video details will be loaded here -->
+                </div>
+            </div>
+        </div>
+    </div>
+
     <!-- Notification Toast -->
     <div id="toast" class="toast hidden">
         <span id="toastMessage"></span>
@@ -294,6 +442,7 @@
 
     <!-- Scripts -->
     <script src="https://cdn.socket.io/4.5.4/socket.io.min.js"></script>
+    <script src="config.js"></script>
     <script src="app.js"></script>
 </body>
 
