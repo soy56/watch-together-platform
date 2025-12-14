@@ -75,6 +75,11 @@ const RoomPage = () => {
             toast(`${username} joined`, { icon: '👋', style: { borderRadius: '10px', background: '#333', color: '#fff' } });
         }
 
+        function onUserLeft({ username }) {
+            setMessages(prev => [...prev, { type: 'system', content: `${username} left the room`, id: Date.now() + 1 }]);
+            toast(`${username} left`, { icon: '👋', style: { borderRadius: '10px', background: '#333', color: '#fff' } });
+        }
+
         function onVideoUpdate({ type, payload }) {
             isRemoteUpdate.current = true;
             console.log('Received update:', type, payload);
@@ -116,6 +121,7 @@ const RoomPage = () => {
         socket.on('disconnect', onDisconnect);
         socket.on('room-state', onRoomState);
         socket.on('user-joined', onUserJoined);
+        socket.on('user-left', onUserLeft);
         socket.on('video-update', onVideoUpdate);
         socket.on('chat-message', onChatMessage);
 
@@ -124,6 +130,7 @@ const RoomPage = () => {
             socket.off('disconnect', onDisconnect);
             socket.off('room-state', onRoomState);
             socket.off('user-joined', onUserJoined);
+            socket.off('user-left', onUserLeft);
             socket.off('video-update', onVideoUpdate);
             socket.off('chat-message', onChatMessage);
             socket.disconnect();
@@ -338,7 +345,7 @@ const RoomPage = () => {
                         {isUploading ? (
                             <>
                                 <div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
-                                {uploadProgress}%
+                                {uploadProgress}% 
                             </>
                         ) : (
                             <>
@@ -382,7 +389,13 @@ const RoomPage = () => {
                                 controls={true}
                                 onPlay={handlePlay}
                                 onPause={handlePause}
-                                onSeek={handleSeek}
+                                progressInterval={1000}
+                                onProgress={(state) => {
+                                    if (!isRemoteUpdate.current && Math.abs(state.playedSeconds - played) > 2) {
+                                        handleSeek(state.playedSeconds);
+                                        setPlayed(state.playedSeconds);
+                                    }
+                                }}
                                 config={{
                                     youtube: {
                                         playerVars: { showinfo: 1 }

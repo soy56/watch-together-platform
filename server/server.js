@@ -13,10 +13,13 @@ app.use(express.json());
 const server = http.createServer(app);
 const io = new Server(server, {
     cors: {
-        origin: "*", // Allow all for MVP
+        origin: "*",
         methods: ["GET", "POST"]
     }
 });
+
+// Track socket -> roomId mapping for disconnect handling
+const socketRoomMap = new Map();
 
 // API Routes
 app.post('/api/rooms', (req, res) => {
@@ -38,23 +41,43 @@ io.on('connection', (socket) => {
     console.log('User connected:', socket.id);
 
     socket.on('join-room', ({ roomId, username }) => {
-        const room = roomManager.getRoom(roomId);
-        if (room) {
-            socket.join(roomId);
-            roomManager.joinRoom(roomId, { id: socket.id, username });
+        let room = roomManager.getRoom(roomId);
+        
+        // Auto-create room if it doesn't exist
+        if (!room) {
+            console.log(`Room ${roomId} not found, creating new room`);
+            roomManager.rooms.set(roomId, {
+                id: roomId,
+                users: [],
+                videoState: {
+                    url: null,
+                    timestamp: 0,
+                    isPlaying: false,
+                    lastUpdated: Date.now()
+                }
+            });
+            room = roomManager.getRoom(roomId);
+        }
 
+        socket.join(roomId);
+        
+        // Track socket-room mapping
+        socketRoomMap.set(socket.id, roomId);
+        
+        // Check if user already exists in room (prevent duplicates)
+        const existingUser = room.users.find(u => u.id === socket.id);
+        if (!existingUser) {
+            roomManager.joinRoom(roomId, { id: socket.id, username });
+            
             // Notify others
             socket.to(roomId).emit('user-joined', { username });
-
-            // Send current state to new user
-            socket.emit('room-state', room);
-        } else {
-            socket.emit('error', 'Room not found');
         }
+
+        // Send current state to new user
+        socket.emit('room-state', room);
     });
 
     socket.on('video-update', ({ roomId, type, payload }) => {
-        // type: 'PLAY', 'PAUSE', 'SEEK', 'URL'
         const room = roomManager.getRoom(roomId);
         if (!room) return;
 
@@ -65,9 +88,6 @@ io.on('connection', (socket) => {
         if (type === 'URL') newState = { url: payload.url, timestamp: 0, isPlaying: false };
 
         roomManager.updateVideoState(roomId, newState);
-
-        // Broadcast to everyone in room (including sender for consistency, or excluding sender if optimistic)
-        // For now, broadcast to others
         socket.to(roomId).emit('video-update', { type, payload });
     });
 
@@ -76,8 +96,23 @@ io.on('connection', (socket) => {
     });
 
     socket.on('disconnect', () => {
-        // TODO: Handle user disconnect (find which room they were in)
         console.log('User disconnected:', socket.id);
+        
+        // Find and clean up user from room
+        const roomId = socketRoomMap.get(socket.id);
+        if (roomId) {
+            const room = roomManager.getRoom(roomId);
+            if (room) {
+                const user = room.users.find(u => u.id === socket.id);
+                roomManager.leaveRoom(roomId, socket.id);
+                
+                // Notify others
+                if (user) {
+                    io.to(roomId).emit('user-left', { username: user.username });
+                }
+            }
+            socketRoomMap.delete(socket.id);
+        }
     });
 });
 
