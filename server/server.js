@@ -3,12 +3,52 @@ const http = require('http');
 const { Server } = require('socket.io');
 const cors = require('cors');
 const roomManager = require('./roomManager');
+const { createClient } = require('@supabase/supabase-js');
 
 require('dotenv').config();
 
 const app = express();
 app.use(cors());
 app.use(express.json());
+
+// Supabase client setup
+const supabase = createClient(
+    process.env.VITE_SUPABASE_URL || 'https://akibodvuctdrsedijopa.supabase.co',
+    process.env.VITE_SUPABASE_ANON_KEY || 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImFraWJvZHZ1Y3RkcnNlZGlqb3BhIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NjU3MjE5MTAsImV4cCI6MjA4MTI5NzkxMH0.0qC0xKavLnyRRL10MIIikF5JMMLchWr5-1_pYjbQUdE'
+);
+
+// Admin middleware to verify admin status
+const requireAdmin = async (req, res, next) => {
+    try {
+        const authHeader = req.headers.authorization;
+        if (!authHeader) {
+            return res.status(401).json({ error: 'Unauthorized - No token provided' });
+        }
+
+        const token = authHeader.replace('Bearer ', '');
+        const { data: { user }, error } = await supabase.auth.getUser(token);
+        
+        if (error || !user) {
+            return res.status(401).json({ error: 'Unauthorized - Invalid token' });
+        }
+
+        // Check if user is admin
+        const { data: profile, error: profileError } = await supabase
+            .from('profiles')
+            .select('is_admin')
+            .eq('id', user.id)
+            .single();
+
+        if (profileError || !profile || !profile.is_admin) {
+            return res.status(403).json({ error: 'Forbidden - Admin access required' });
+        }
+
+        req.user = user;
+        next();
+    } catch (error) {
+        return res.status(500).json({ error: 'Internal server error' });
+    }
+};
 
 const server = http.createServer(app);
 const io = new Server(server, {
@@ -33,6 +73,168 @@ app.get('/api/rooms/:roomId', (req, res) => {
         res.json(room);
     } else {
         res.status(404).json({ error: 'Room not found' });
+    }
+});
+
+// Admin API Routes
+app.get('/api/admin/rooms', requireAdmin, (req, res) => {
+    // Get all rooms from memory with user count
+    const allRooms = Array.from(roomManager.rooms.values()).map(room => ({
+        id: room.id,
+        users: room.users,
+        userCount: room.users.length,
+        videoState: room.videoState,
+        createdAt: room.createdAt || new Date()
+    }));
+    
+    res.json({ rooms: allRooms });
+});
+
+app.post('/api/admin/users/:userId/ban', requireAdmin, async (req, res) => {
+    try {
+        const { userId } = req.params;
+        const { reason } = req.body;
+
+        // Ban user in database
+        const { error } = await supabase
+            .from('profiles')
+            .update({ 
+                is_banned: true, 
+                banned_at: new Date().toISOString(),
+                banned_reason: reason 
+            })
+            .eq('id', userId);
+
+        if (error) throw error;
+
+        // Log admin action
+        await supabase.from('admin_actions').insert({
+            admin_id: req.user.id,
+            action_type: 'BAN_USER',
+            target_type: 'user',
+            target_id: userId,
+            reason,
+            metadata: { banned_at: new Date().toISOString() }
+        });
+
+        res.json({ success: true, message: 'User banned successfully' });
+    } catch (error) {
+        res.status(500).json({ error: error.message });
+    }
+});
+
+app.post('/api/admin/users/:userId/unban', requireAdmin, async (req, res) => {
+    try {
+        const { userId } = req.params;
+
+        const { error } = await supabase
+            .from('profiles')
+            .update({ 
+                is_banned: false, 
+                banned_at: null,
+                banned_reason: null 
+            })
+            .eq('id', userId);
+
+        if (error) throw error;
+
+        await supabase.from('admin_actions').insert({
+            admin_id: req.user.id,
+            action_type: 'UNBAN_USER',
+            target_type: 'user',
+            target_id: userId
+        });
+
+        res.json({ success: true, message: 'User unbanned successfully' });
+    } catch (error) {
+        res.status(500).json({ error: error.message });
+    }
+});
+
+app.post('/api/admin/rooms/:roomId/ban', requireAdmin, async (req, res) => {
+    try {
+        const { roomId } = req.params;
+        const { reason } = req.body;
+
+        // Kick all users from the room
+        const room = roomManager.getRoom(roomId);
+        if (room) {
+            room.users.forEach(user => {
+                io.to(user.id).emit('room-banned', { roomId, reason });
+            });
+            roomManager.rooms.delete(roomId);
+        }
+
+        // Log admin action
+        await supabase.from('admin_actions').insert({
+            admin_id: req.user.id,
+            action_type: 'BAN_ROOM',
+            target_type: 'room',
+            target_id: roomId,
+            reason,
+            metadata: { banned_at: new Date().toISOString() }
+        });
+
+        res.json({ success: true, message: 'Room banned successfully' });
+    } catch (error) {
+        res.status(500).json({ error: error.message });
+    }
+});
+
+app.post('/api/admin/users/:userId/premium', requireAdmin, async (req, res) => {
+    try {
+        const { userId } = req.params;
+        const { isPremium } = req.body;
+
+        const { error } = await supabase
+            .from('profiles')
+            .update({ is_premium: isPremium })
+            .eq('id', userId);
+
+        if (error) throw error;
+
+        await supabase.from('admin_actions').insert({
+            admin_id: req.user.id,
+            action_type: isPremium ? 'MAKE_PREMIUM' : 'REMOVE_PREMIUM',
+            target_type: 'user',
+            target_id: userId,
+            metadata: { is_premium: isPremium }
+        });
+
+        res.json({ success: true, message: `User premium status updated` });
+    } catch (error) {
+        res.status(500).json({ error: error.message });
+    }
+});
+
+app.get('/api/admin/users', requireAdmin, async (req, res) => {
+    try {
+        const { data, error } = await supabase
+            .from('profiles')
+            .select('id, username, display_name, is_admin, is_premium, is_banned, banned_reason, created_at')
+            .order('created_at', { ascending: false });
+
+        if (error) throw error;
+
+        res.json({ users: data });
+    } catch (error) {
+        res.status(500).json({ error: error.message });
+    }
+});
+
+app.get('/api/admin/actions', requireAdmin, async (req, res) => {
+    try {
+        const { data, error } = await supabase
+            .from('admin_actions')
+            .select('*, profiles:admin_id(username)')
+            .order('created_at', { ascending: false })
+            .limit(100);
+
+        if (error) throw error;
+
+        res.json({ actions: data });
+    } catch (error) {
+        res.status(500).json({ error: error.message });
     }
 });
 

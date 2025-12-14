@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Routes, Route, useNavigate, Link } from 'react-router-dom';
 import { Play, Zap, Users, Shield, Globe, Film, LogOut, UserCircle, Sun, Moon } from 'lucide-react';
 import { motion } from 'framer-motion';
@@ -9,15 +9,36 @@ import RoomPage from './pages/RoomPage';
 import { SignUp } from './pages/SignUp';
 import { SignIn } from './pages/SignIn';
 import { ProfilePage } from './pages/ProfilePage';
+import { AdminPage } from './pages/AdminPage';
 import { useAuth } from './contexts/AuthContext';
 import { useTheme } from './contexts/ThemeContext';
+import { supabase } from './utils/supabase';
 
 function LandingPage() {
   const [roomId, setRoomId] = useState('');
   const [isLoading, setIsLoading] = useState(false);
+  const [isAdmin, setIsAdmin] = useState(false);
   const navigate = useNavigate();
   const { user, signOut } = useAuth();
   const { theme, toggleTheme } = useTheme();
+
+  useEffect(() => {
+    if (user) {
+      checkAdminStatus();
+    } else {
+      setIsAdmin(false);
+    }
+  }, [user]);
+
+  const checkAdminStatus = async () => {
+    if (!user) return;
+    const { data } = await supabase
+      .from('profiles')
+      .select('is_admin')
+      .eq('id', user.id)
+      .single();
+    setIsAdmin(data?.is_admin || false);
+  };
 
   const handleCreateRoom = async () => {
     setIsLoading(true);
@@ -106,6 +127,14 @@ function LandingPage() {
             
             {user ? (
               <div className="flex items-center gap-3 ml-4">
+                {isAdmin && (
+                  <Link to="/admin">
+                    <div className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-purple-500/20 border border-purple-500/30 hover:bg-purple-500/30 transition-colors cursor-pointer">
+                      <Shield size={16} className="text-purple-400" />
+                      <span className="text-purple-400 text-xs font-semibold">Admin</span>
+                    </div>
+                  </Link>
+                )}
                 <Link to="/profile">
                   <div className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-white/5 border border-[color:var(--border)] hover:bg-white/10 transition-colors cursor-pointer">
                     <UserCircle size={16} className="text-primary" />
@@ -323,6 +352,7 @@ function App() {
       <Route path="/signup" element={<SignUp />} />
       <Route path="/signin" element={<SignIn />} />
       <Route path="/profile" element={<ProfilePage />} />
+      <Route path="/admin" element={<AdminPage />} />
     </Routes>
   );
 }
