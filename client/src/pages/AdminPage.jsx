@@ -55,23 +55,24 @@ export function AdminPage() {
         return
       }
 
+      const API_URL = import.meta.env.VITE_BACKEND_URL || 'http://localhost:3001'
       const headers = {
         'Authorization': `Bearer ${session.access_token}`,
         'Content-Type': 'application/json'
       }
 
       if (activeTab === 'rooms') {
-        const res = await fetch('http://localhost:3001/api/admin/rooms', { headers })
+        const res = await fetch(`${API_URL}/api/admin/rooms`, { headers })
         if (!res.ok) throw new Error('Failed to fetch rooms')
         const data = await res.json()
         setRooms(data.rooms || [])
       } else if (activeTab === 'users') {
-        const res = await fetch('http://localhost:3001/api/admin/users', { headers })
+        const res = await fetch(`${API_URL}/api/admin/users`, { headers })
         if (!res.ok) throw new Error('Failed to fetch users')
         const data = await res.json()
         setUsers(data.users || [])
       } else if (activeTab === 'actions') {
-        const res = await fetch('http://localhost:3001/api/admin/actions', { headers })
+        const res = await fetch(`${API_URL}/api/admin/actions`, { headers })
         if (!res.ok) throw new Error('Failed to fetch actions')
         const data = await res.json()
         setActions(data.actions || [])
@@ -85,8 +86,9 @@ export function AdminPage() {
     const reason = prompt(`Enter reason for banning ${username}:`)
     if (!reason) return
 
+    const API_URL = import.meta.env.VITE_BACKEND_URL || 'http://localhost:3001'
     const { data: { session } } = await supabase.auth.getSession()
-    const res = await fetch(`http://localhost:3001/api/admin/users/${userId}/ban`, {
+    const res = await fetch(`${API_URL}/api/admin/users/${userId}/ban`, {
       method: 'POST',
       headers: {
         'Authorization': `Bearer ${session.access_token}`,
@@ -104,8 +106,9 @@ export function AdminPage() {
   const unbanUser = async (userId, username) => {
     if (!confirm(`Unban ${username}?`)) return
 
+    const API_URL = import.meta.env.VITE_BACKEND_URL || 'http://localhost:3001'
     const { data: { session } } = await supabase.auth.getSession()
-    const res = await fetch(`http://localhost:3001/api/admin/users/${userId}/unban`, {
+    const res = await fetch(`${API_URL}/api/admin/users/${userId}/unban`, {
       method: 'POST',
       headers: {
         'Authorization': `Bearer ${session.access_token}`,
@@ -122,8 +125,9 @@ export function AdminPage() {
   const togglePremium = async (userId, username, currentStatus) => {
     if (!confirm(`${currentStatus ? 'Remove' : 'Make'} ${username} premium?`)) return
 
+    const API_URL = import.meta.env.VITE_BACKEND_URL || 'http://localhost:3001'
     const { data: { session } } = await supabase.auth.getSession()
-    const res = await fetch(`http://localhost:3001/api/admin/users/${userId}/premium`, {
+    const res = await fetch(`${API_URL}/api/admin/users/${userId}/premium`, {
       method: 'POST',
       headers: {
         'Authorization': `Bearer ${session.access_token}`,
@@ -142,8 +146,9 @@ export function AdminPage() {
     const reason = prompt(`Enter reason for banning room ${roomId}:`)
     if (!reason) return
 
+    const API_URL = import.meta.env.VITE_BACKEND_URL || 'http://localhost:3001'
     const { data: { session } } = await supabase.auth.getSession()
-    const res = await fetch(`http://localhost:3001/api/admin/rooms/${roomId}/ban`, {
+    const res = await fetch(`${API_URL}/api/admin/rooms/${roomId}/ban`, {
       method: 'POST',
       headers: {
         'Authorization': `Bearer ${session.access_token}`,

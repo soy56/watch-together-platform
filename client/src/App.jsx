@@ -43,7 +43,8 @@ function LandingPage() {
   const handleCreateRoom = async () => {
     setIsLoading(true);
     try {
-      const res = await fetch('http://localhost:3001/api/rooms', { method: 'POST' });
+      const API_URL = import.meta.env.VITE_BACKEND_URL || 'http://localhost:3001';
+      const res = await fetch(`${API_URL}/api/rooms`, { method: 'POST' });
       const data = await res.json();
       toast.success('Room created successfully!');
       navigate(`/room/${data.roomId}`);
