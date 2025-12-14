@@ -1,16 +1,20 @@
 import React, { useState } from 'react';
-import { Routes, Route, useNavigate } from 'react-router-dom';
-import { Play, Zap, Users, Shield, Globe, Film } from 'lucide-react';
+import { Routes, Route, useNavigate, Link } from 'react-router-dom';
+import { Play, Zap, Users, Shield, Globe, Film, LogOut, UserCircle } from 'lucide-react';
 import { motion } from 'framer-motion';
 import { Toaster, toast } from 'react-hot-toast';
 import Button from './components/Button';
 import Input from './components/Input';
 import RoomPage from './pages/RoomPage';
+import { SignUp } from './pages/SignUp';
+import { SignIn } from './pages/SignIn';
+import { useAuth } from './contexts/AuthContext';
 
 function LandingPage() {
   const [roomId, setRoomId] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   const navigate = useNavigate();
+  const { user, signOut } = useAuth();
 
   const handleCreateRoom = async () => {
     setIsLoading(true);
@@ -32,6 +36,15 @@ function LandingPage() {
       navigate(`/room/${roomId}`);
     } else {
       toast.error('Please enter a valid Room ID');
+    }
+  };
+
+  const handleSignOut = async () => {
+    try {
+      await signOut();
+      toast.success('Signed out successfully');
+    } catch (error) {
+      toast.error('Failed to sign out');
     }
   };
 
@@ -71,13 +84,40 @@ function LandingPage() {
           <motion.nav 
             initial={{ opacity: 0, x: 20 }}
             animate={{ opacity: 1, x: 0 }}
-            className="hidden md:flex gap-8 text-sm font-medium text-gray-400"
+            className="hidden md:flex gap-4 items-center text-sm font-medium text-gray-400"
           >
             <a href="#" className="hover:text-white transition-colors">How it works</a>
             <a href="#" className="hover:text-white transition-colors">Features</a>
-            <Button variant="secondary" className="h-9 px-4 text-xs">
-              GitHub
-            </Button>
+            
+            {user ? (
+              <div className="flex items-center gap-3 ml-4">
+                <div className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-white/5 border border-white/10">
+                  <UserCircle size={16} className="text-primary" />
+                  <span className="text-white text-xs">{user.user_metadata?.username || user.email}</span>
+                </div>
+                <Button 
+                  variant="secondary" 
+                  className="h-9 px-4 text-xs"
+                  onClick={handleSignOut}
+                >
+                  <LogOut size={14} />
+                  Sign Out
+                </Button>
+              </div>
+            ) : (
+              <div className="flex items-center gap-2 ml-4">
+                <Link to="/signin">
+                  <Button variant="secondary" className="h-9 px-4 text-xs">
+                    Sign In
+                  </Button>
+                </Link>
+                <Link to="/signup">
+                  <Button className="h-9 px-4 text-xs">
+                    Sign Up
+                  </Button>
+                </Link>
+              </div>
+            )}
           </motion.nav>
         </header>
 
@@ -263,6 +303,8 @@ function App() {
     <Routes>
       <Route path="/" element={<LandingPage />} />
       <Route path="/room/:roomId" element={<RoomPage />} />
+      <Route path="/signup" element={<SignUp />} />
+      <Route path="/signin" element={<SignIn />} />
     </Routes>
   );
 }
