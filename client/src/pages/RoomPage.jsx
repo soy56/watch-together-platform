@@ -1,12 +1,13 @@
 import React, { useEffect, useState, useRef } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import ReactPlayer from 'react-player';
-import { MessageSquare, Share2, Users, Play, Pause, Link as LinkIcon, Send, LogOut, ChevronRight, ChevronLeft, Copy, Check, Tv, Upload, Film } from 'lucide-react';
+import { MessageSquare, Share2, Users, Play, Pause, Link as LinkIcon, Send, LogOut, ChevronRight, ChevronLeft, Copy, Check, Tv, Upload, Film, Search as SearchIcon } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { toast } from 'react-hot-toast';
 import { socket } from '../socket';
 import Button from '../components/Button';
 import Input from '../components/Input';
+import YouTubeSearch from '../components/YouTubeSearch';
 import { cn } from '../utils/cn';
 import { supabase } from '../utils/supabase';
 import { useAuth } from '../contexts/AuthContext';
@@ -24,6 +25,7 @@ const RoomPage = () => {
     const [copied, setCopied] = useState(false);
     const [isUploading, setIsUploading] = useState(false);
     const [uploadProgress, setUploadProgress] = useState(0);
+    const [showYouTubeSearch, setShowYouTubeSearch] = useState(false);
     const fileInputRef = useRef(null);
 
     // Video State
@@ -357,8 +359,17 @@ const RoomPage = () => {
                     
                     <Button 
                         variant="secondary" 
-                        onClick={copyRoomLink}
+                        onClick={() => setShowYouTubeSearch(true)}
                         className="h-9 px-3 text-xs gap-2 hidden sm:flex"
+                    >
+                        <SearchIcon size={14} />
+                        YouTube
+                    </Button>
+                    
+                    <Button 
+                        variant="secondary" 
+                        onClick={copyRoomLink}
+                        className="h-9 px-3 text-xs gap-2 hidden md:flex"
                     >
                         {copied ? <Check size={14} /> : <Copy size={14} />}
                         {copied ? 'Copied' : 'Invite'}
@@ -373,6 +384,20 @@ const RoomPage = () => {
                     </Button>
                 </div>
             </header>
+
+            {showYouTubeSearch && (
+                <YouTubeSearch
+                    onSelectVideo={(videoUrl) => {
+                        socket.emit('video-update', {
+                            roomId,
+                            type: 'URL',
+                            payload: { url: videoUrl }
+                        });
+                        setUrl(videoUrl);
+                    }}
+                    onClose={() => setShowYouTubeSearch(false)}
+                />
+            )}
 
             <main className="flex-1 flex overflow-hidden relative">
                 {/* Video Section */}
