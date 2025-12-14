@@ -23,6 +23,7 @@ export default {
       },
       fontFamily: {
         sans: ['Outfit', 'sans-serif'],
+        outfit: ['Outfit', 'sans-serif'],
       },
     },
   },
