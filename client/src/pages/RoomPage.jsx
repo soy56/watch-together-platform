@@ -1,7 +1,7 @@
 import React, { useEffect, useState, useRef } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import ReactPlayer from 'react-player';
-import { MessageSquare, Share2, Users, Play, Pause, Link as LinkIcon, Send, LogOut, ChevronRight, ChevronLeft, Copy, Check, Tv, Upload, Film, Search as SearchIcon } from 'lucide-react';
+import { MessageSquare, Share2, Users, Play, Pause, Link as LinkIcon, Send, LogOut, ChevronRight, ChevronLeft, Copy, Check, Tv, Upload, Film, Search as SearchIcon, Mic, MicOff, Volume2, VolumeX } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { toast } from 'react-hot-toast';
 import { socket } from '../socket';
@@ -11,6 +11,7 @@ import YouTubeSearch from '../components/YouTubeSearch';
 import { cn } from '../utils/cn';
 import { supabase } from '../utils/supabase';
 import { useAuth } from '../contexts/AuthContext';
+import { useVoiceChat } from '../hooks/useVoiceChat';
 
 const RoomPage = () => {
     const { roomId } = useParams();
@@ -27,6 +28,14 @@ const RoomPage = () => {
     const [uploadProgress, setUploadProgress] = useState(0);
     const [showYouTubeSearch, setShowYouTubeSearch] = useState(false);
     const fileInputRef = useRef(null);
+
+    const { 
+        isMicEnabled, 
+        audioError, 
+        toggleMicrophone, 
+        toggleUserMute, 
+        mutedUsers 
+    } = useVoiceChat(roomId, username);
 
     // Video State
     const [url, setUrl] = useState('https://www.youtube.com/watch?v=LXb3EKWsInQ'); // Default video
@@ -376,6 +385,15 @@ const RoomPage = () => {
                     </Button>
 
                     <Button 
+                        variant={isMicEnabled ? "primary" : "secondary"}
+                        onClick={toggleMicrophone}
+                        className={cn("h-9 w-9 p-0 flex items-center justify-center", audioError && "border-red-500")}
+                        title={isMicEnabled ? "Turn off microphone" : "Turn on microphone"}
+                    >
+                        {isMicEnabled ? <Mic size={18} /> : <MicOff size={18} />}
+                    </Button>
+
+                    <Button 
                         variant="secondary"
                         onClick={() => setIsSidebarOpen(!isSidebarOpen)}
                         className="h-9 w-9 p-0 flex items-center justify-center lg:hidden"
@@ -453,6 +471,38 @@ const RoomPage = () => {
                         >
                             <ChevronRight size={18} />
                         </button>
+                    </div>
+
+                    <div className="p-4 border-b border-white/5 space-y-2 min-w-[320px]">
+                        {users.map((user) => (
+                            <div
+                                key={user.id}
+                                className="flex items-center justify-between bg-white/5 px-3 py-2 rounded-lg border border-white/5 hover:bg-white/10 transition-colors"
+                            >
+                                <div className="flex items-center gap-2">
+                                    <div className="w-8 h-8 rounded-full bg-primary/20 flex items-center justify-center text-xs font-medium text-primary">
+                                        {user.username.charAt(0).toUpperCase()}
+                                    </div>
+                                    <span className="text-sm font-medium">
+                                        {user.username === username ? 'You' : user.username}
+                                    </span>
+                                </div>
+                                {user.id !== socket.id && (
+                                    <button
+                                        onClick={() => toggleUserMute(user.id)}
+                                        className={cn(
+                                            "p-1.5 rounded-lg transition-colors",
+                                            mutedUsers.has(user.id)
+                                                ? "bg-red-500/20 text-red-400 hover:bg-red-500/30"
+                                                : "bg-white/5 text-gray-400 hover:bg-white/10 hover:text-white"
+                                        )}
+                                        title={mutedUsers.has(user.id) ? "Unmute user" : "Mute user"}
+                                    >
+                                        {mutedUsers.has(user.id) ? <VolumeX size={14} /> : <Volume2 size={14} />}
+                                    </button>
+                                )}
+                            </div>
+                        ))}
                     </div>
 
                     {/* Messages Area */}

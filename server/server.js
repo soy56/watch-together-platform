@@ -297,6 +297,18 @@ io.on('connection', (socket) => {
         io.to(roomId).emit('chat-message', { username, message, timestamp: Date.now() });
     });
 
+    socket.on('webrtc-signal', ({ roomId, targetId, signal, from }) => {
+        io.to(targetId).emit('webrtc-signal', { signal, from });
+    });
+
+    socket.on('webrtc-initiate', ({ roomId, targetId }) => {
+        io.to(targetId).emit('webrtc-initiate', { from: socket.id });
+    });
+
+    socket.on('webrtc-user-ready', ({ roomId }) => {
+        socket.to(roomId).emit('webrtc-user-ready', { userId: socket.id });
+    });
+
     socket.on('disconnect', () => {
         console.log('User disconnected:', socket.id);
         

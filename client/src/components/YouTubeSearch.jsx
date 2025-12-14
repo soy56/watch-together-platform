@@ -3,6 +3,7 @@ import { Search, X, Play, Clock, Eye } from 'lucide-react';
 import { toast } from 'react-hot-toast';
 import Button from './Button';
 import { cn } from '../utils/cn';
+import { motion } from 'framer-motion';
 
 const YouTubeSearch = ({ onSelectVideo, onClose }) => {
     const [query, setQuery] = useState('');
@@ -129,10 +130,16 @@ const YouTubeSearch = ({ onSelectVideo, onClose }) => {
                     )}
 
                     {results.map((video) => (
-                        <button
+                        <motion.div
                             key={video.id}
-                            onClick={() => handleSelectVideo(video)}
-                            className="w-full flex gap-4 p-3 bg-white/5 hover:bg-white/10 border border-white/5 hover:border-primary/30 rounded-xl transition-all group text-left"
+                            initial={{ opacity: 0, y: 20 }}
+                            animate={{ opacity: 1, y: 0 }}
+                            className="flex gap-4 p-4 bg-white/5 rounded-xl border border-white/5 hover:bg-white/10 hover:border-primary/30 transition-all cursor-pointer group"
+                            onClick={() => {
+                                onSelectVideo(video.url);
+                                onClose();
+                                toast.success(`Playing: ${video.title}`);
+                            }}
                         >
                             <div className="relative flex-shrink-0">
                                 <img
@@ -167,7 +174,7 @@ const YouTubeSearch = ({ onSelectVideo, onClose }) => {
                                     </span>
                                 </div>
                             </div>
-                        </button>
+                        </motion.div>
                     ))}
                 </div>
             </div>

@@ -9,7 +9,7 @@ import RoomPage from './pages/RoomPage';
 import { SignUp } from './pages/SignUp';
 import { SignIn } from './pages/SignIn';
 import { ProfilePage } from './pages/ProfilePage';
-import { AdminPage } from './pages/AdminPage.jsx';
+import { AdminPage } from './pages/AdminPage';
 import { useAuth } from './contexts/AuthContext';
 import { useTheme } from './contexts/ThemeContext';
 import { supabase } from './utils/supabase';
