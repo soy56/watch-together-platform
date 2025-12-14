@@ -271,7 +271,7 @@ function LandingPage() {
             <motion.div 
                 animate={{ y: [0, -10, 0] }}
                 transition={{ duration: 4, repeat: Infinity, ease: "easeInOut" }}
-                className="absolute -top-10 -right-10 glass-panel p-4 rounded-2xl border border-white/10 bg-bg-card/80 backdrop-blur-md shadow-xl max-w-[240px]"
+                className="absolute -top-10 -right-10 glass-panel p-4 rounded-2xl border border-white/10 bg-bg-card/80 backdrop-blur-md shadow-xl max-w-[240px] z-0"
             >
               <div className="flex items-center gap-3 mb-3">
                 <div className="w-10 h-10 rounded-full bg-gradient-to-br from-purple-500 to-indigo-500 p-[2px]">
@@ -288,7 +288,7 @@ function LandingPage() {
             <motion.div 
                 animate={{ y: [0, 10, 0] }}
                 transition={{ duration: 5, repeat: Infinity, ease: "easeInOut", delay: 1 }}
-                className="absolute -bottom-8 -left-8 glass-panel p-3 rounded-2xl border border-white/10 bg-bg-card/80 backdrop-blur-md shadow-xl flex items-center gap-3"
+                className="absolute -bottom-8 -left-8 glass-panel p-3 rounded-2xl border border-white/10 bg-bg-card/80 backdrop-blur-md shadow-xl flex items-center gap-3 z-0"
             >
                 <div className="w-10 h-10 rounded-full bg-green-500/20 flex items-center justify-center text-green-400">
                     <Zap size={20} />
