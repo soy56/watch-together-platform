@@ -1,17 +1,20 @@
 import React, { useEffect, useState, useRef } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import ReactPlayer from 'react-player';
-import { MessageSquare, Share2, Users, Play, Pause, Link as LinkIcon, Send, LogOut, ChevronRight, ChevronLeft, Copy, Check, Tv } from 'lucide-react';
+import { MessageSquare, Share2, Users, Play, Pause, Link as LinkIcon, Send, LogOut, ChevronRight, ChevronLeft, Copy, Check, Tv, Upload, Film } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { toast } from 'react-hot-toast';
 import { socket } from '../socket';
 import Button from '../components/Button';
 import Input from '../components/Input';
 import { cn } from '../utils/cn';
+import { supabase } from '../utils/supabase';
+import { useAuth } from '../contexts/AuthContext';
 
 const RoomPage = () => {
     const { roomId } = useParams();
     const navigate = useNavigate();
+    const { user } = useAuth();
     const [messages, setMessages] = useState([]);
     const [newMessage, setNewMessage] = useState('');
     const [isConnected, setIsConnected] = useState(socket.connected);
@@ -19,12 +22,16 @@ const RoomPage = () => {
     const [username, setUsername] = useState('');
     const [isSidebarOpen, setIsSidebarOpen] = useState(true);
     const [copied, setCopied] = useState(false);
+    const [isUploading, setIsUploading] = useState(false);
+    const [uploadProgress, setUploadProgress] = useState(0);
+    const fileInputRef = useRef(null);
 
     // Video State
     const [url, setUrl] = useState('https://www.youtube.com/watch?v=LXb3EKWsInQ'); // Default video
     const [playing, setPlaying] = useState(false);
     const [played, setPlayed] = useState(0);
     const [isReady, setIsReady] = useState(false);
+    const [isHost, setIsHost] = useState(false);
     const playerRef = useRef(null);
     const isRemoteUpdate = useRef(false);
     const chatContainerRef = useRef(null);
@@ -185,6 +192,68 @@ const RoomPage = () => {
         setTimeout(() => setCopied(false), 2000);
     };
 
+    const handleVideoUpload = async (e) => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+
+        const allowedTypes = ['video/mp4', 'video/webm', 'video/ogg', 'video/quicktime', 'video/x-msvideo', 'video/x-matroska'];
+        if (!allowedTypes.includes(file.type)) {
+            toast.error('Please upload a valid video file (MP4, WebM, OGG, MOV, AVI, MKV)');
+            return;
+        }
+
+        const maxSize = 500 * 1024 * 1024;
+        if (file.size > maxSize) {
+            toast.error('File size must be less than 500MB');
+            return;
+        }
+
+        setIsUploading(true);
+        setUploadProgress(0);
+        toast.loading('Uploading video...', { id: 'upload' });
+
+        try {
+            const fileExt = file.name.split('.').pop();
+            const fileName = `${user?.id || 'anonymous'}/${roomId}/${Date.now()}.${fileExt}`;
+
+            const { data, error } = await supabase.storage
+                .from('room-videos')
+                .upload(fileName, file, {
+                    cacheControl: '3600',
+                    upsert: false
+                });
+
+            if (error) throw error;
+
+            const { data: { publicUrl } } = supabase.storage
+                .from('room-videos')
+                .getPublicUrl(fileName);
+
+            socket.emit('video-update', {
+                roomId,
+                type: 'URL',
+                payload: { url: publicUrl }
+            });
+
+            setUrl(publicUrl);
+            toast.success('Video uploaded successfully!', { id: 'upload' });
+            setMessages(prev => [...prev, { 
+                type: 'system', 
+                content: `${username} uploaded a video: ${file.name}`, 
+                id: Date.now() 
+            }]);
+        } catch (error) {
+            console.error('Upload error:', error);
+            toast.error('Failed to upload video', { id: 'upload' });
+        } finally {
+            setIsUploading(false);
+            setUploadProgress(0);
+            if (fileInputRef.current) {
+                fileInputRef.current.value = '';
+            }
+        }
+    };
+
     return (
         <div className="h-screen bg-bg-dark flex flex-col overflow-hidden text-white font-outfit">
             {/* Header */}
@@ -212,6 +281,34 @@ const RoomPage = () => {
                             placeholder="Paste YouTube, Twitch, Vimeo URL..."
                         />
                     </form>
+                    
+                    <input
+                        ref={fileInputRef}
+                        type="file"
+                        accept="video/*"
+                        onChange={handleVideoUpload}
+                        className="hidden"
+                        disabled={isUploading}
+                    />
+                    
+                    <Button 
+                        variant="primary" 
+                        onClick={() => fileInputRef.current?.click()}
+                        disabled={isUploading}
+                        className="h-9 px-3 text-xs gap-2 hidden sm:flex"
+                    >
+                        {isUploading ? (
+                            <>
+                                <div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
+                                Uploading...
+                            </>
+                        ) : (
+                            <>
+                                <Upload size={14} />
+                                Upload Video
+                            </>
+                        )}
+                    </Button>
                     
                     <Button 
                         variant="secondary" 
