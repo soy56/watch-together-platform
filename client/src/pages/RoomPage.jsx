@@ -291,9 +291,22 @@ const RoomPage = () => {
                         </div>
                     </button>
                     <div className="h-6 w-px bg-white/10 hidden sm:block" />
-                    <div className="flex items-center gap-2 bg-white/5 px-3 py-1.5 rounded-full border border-white/5">
-                        <div className={`w-2 h-2 rounded-full ${isConnected ? 'bg-green-500 animate-pulse' : 'bg-red-500'}`} />
-                        <span className="text-xs font-medium text-gray-300">{isConnected ? 'Live' : 'Disconnected'}</span>
+                    <div className="flex items-center gap-3">
+                        <div className="flex items-center gap-2 bg-white/5 px-3 py-1.5 rounded-full border border-white/5">
+                            <div className={`w-2 h-2 rounded-full ${isConnected ? 'bg-green-500 animate-pulse' : 'bg-red-500'}`} />
+                            <span className="text-xs font-medium text-gray-300">{isConnected ? 'Live' : 'Disconnected'}</span>
+                        </div>
+                        <div className="flex items-center gap-2 bg-primary/10 px-3 py-1.5 rounded-full border border-primary/20">
+                            <Film size={14} className="text-primary" />
+                            <span className="text-xs font-mono font-semibold text-primary">{roomId}</span>
+                            <button
+                                onClick={copyRoomLink}
+                                className="p-0.5 hover:bg-primary/20 rounded transition-colors"
+                                title="Copy room link"
+                            >
+                                {copied ? <Check size={12} className="text-primary" /> : <Copy size={12} className="text-primary" />}
+                            </button>
+                        </div>
                     </div>
                 </div>
 
