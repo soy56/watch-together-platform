@@ -2,7 +2,7 @@
   "projectId": "05861aad-9e93-4d46-9e7f-7f686d81b52d",
   "createdAt": 1765730115730,
   "startupCommands": [
-    "cd \"C:\\Users\\souvi\\Documents\\Building Watch together\\server\" && node server.js",
-    "cd \"C:\\Users\\souvi\\Documents\\Building Watch together\\client\" && node \"C:\\Program Files\\nodejs\\node_modules\\npm\\bin\\npm-cli.js\" run dev"
+    "cd \"C:\\Users\\souvi\\Documents\\Building Watch together\\server\"; node server.js",
+    "cd \"C:\\Users\\souvi\\Documents\\Building Watch together\\client\"; node \"C:\\Program Files\\nodejs\\node_modules\\npm\\bin\\npm-cli.js\" run dev"
   ]
 }

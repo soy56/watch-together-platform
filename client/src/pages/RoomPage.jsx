@@ -1,18 +1,24 @@
 import React, { useEffect, useState, useRef } from 'react';
-import { useParams } from 'react-router-dom';
+import { useParams, useNavigate } from 'react-router-dom';
 import ReactPlayer from 'react-player';
-import { MessageSquare, Share2, Users, Play, Pause, Link as LinkIcon } from 'lucide-react';
+import { MessageSquare, Share2, Users, Play, Pause, Link as LinkIcon, Send, LogOut, ChevronRight, ChevronLeft, Copy, Check, Tv } from 'lucide-react';
+import { motion, AnimatePresence } from 'framer-motion';
+import { toast } from 'react-hot-toast';
 import { socket } from '../socket';
 import Button from '../components/Button';
 import Input from '../components/Input';
+import { cn } from '../utils/cn';
 
 const RoomPage = () => {
     const { roomId } = useParams();
+    const navigate = useNavigate();
     const [messages, setMessages] = useState([]);
     const [newMessage, setNewMessage] = useState('');
     const [isConnected, setIsConnected] = useState(socket.connected);
     const [users, setUsers] = useState([]);
     const [username, setUsername] = useState('');
+    const [isSidebarOpen, setIsSidebarOpen] = useState(true);
+    const [copied, setCopied] = useState(false);
 
     // Video State
     const [url, setUrl] = useState('https://www.youtube.com/watch?v=LXb3EKWsInQ'); // Default video
@@ -21,6 +27,14 @@ const RoomPage = () => {
     const [isReady, setIsReady] = useState(false);
     const playerRef = useRef(null);
     const isRemoteUpdate = useRef(false);
+    const chatContainerRef = useRef(null);
+
+    // Scroll to bottom of chat
+    useEffect(() => {
+        if (chatContainerRef.current) {
+            chatContainerRef.current.scrollTop = chatContainerRef.current.scrollHeight;
+        }
+    }, [messages]);
 
     useEffect(() => {
         socket.connect();
@@ -31,10 +45,12 @@ const RoomPage = () => {
 
         function onConnect() {
             setIsConnected(true);
+            toast.success('Connected to room');
         }
 
         function onDisconnect() {
             setIsConnected(false);
+            toast.error('Disconnected from room');
         }
 
         function onRoomState(room) {
@@ -48,7 +64,8 @@ const RoomPage = () => {
         }
 
         function onUserJoined({ username }) {
-            setMessages(prev => [...prev, { type: 'system', content: `${username} joined the room` }]);
+            setMessages(prev => [...prev, { type: 'system', content: `${username} joined the room`, id: Date.now() }]);
+            toast(`${username} joined`, { icon: '👋', style: { borderRadius: '10px', background: '#333', color: '#fff' } });
         }
 
         function onVideoUpdate({ type, payload }) {
@@ -61,10 +78,12 @@ const RoomPage = () => {
                     if (Math.abs(playerRef.current?.getCurrentTime() - payload.timestamp) > 1) {
                         playerRef.current?.seekTo(payload.timestamp);
                     }
+                    toast.success('Resumed', { id: 'video-state', duration: 1000, icon: '▶️' });
                     break;
                 case 'PAUSE':
                     setPlaying(false);
                     playerRef.current?.seekTo(payload.timestamp);
+                    toast('Paused', { id: 'video-state', duration: 1000, icon: 'fi' });
                     break;
                 case 'SEEK':
                     playerRef.current?.seekTo(payload.timestamp);
@@ -73,17 +92,17 @@ const RoomPage = () => {
                     setUrl(payload.url);
                     setPlaying(false);
                     setPlayed(0);
+                    toast.success('New video loaded');
                     break;
             }
 
-            // Reset flag after a short delay to allow local events to fire without looping
             setTimeout(() => {
                 isRemoteUpdate.current = false;
             }, 500);
         }
 
         function onChatMessage({ username, message }) {
-            setMessages(prev => [...prev, { type: 'user', username, content: message }]);
+            setMessages(prev => [...prev, { type: 'user', username, content: message, id: Date.now() }]);
         }
 
         socket.on('connect', onConnect);
@@ -107,7 +126,6 @@ const RoomPage = () => {
     // Video Handlers
     const handlePlay = () => {
         if (!isRemoteUpdate.current) {
-            console.log('Emit PLAY');
             socket.emit('video-update', {
                 roomId,
                 type: 'PLAY',
@@ -119,7 +137,6 @@ const RoomPage = () => {
 
     const handlePause = () => {
         if (!isRemoteUpdate.current) {
-            console.log('Emit PAUSE');
             socket.emit('video-update', {
                 roomId,
                 type: 'PAUSE',
@@ -131,7 +148,6 @@ const RoomPage = () => {
 
     const handleSeek = (seconds) => {
         if (!isRemoteUpdate.current) {
-            console.log('Emit SEEK');
             socket.emit('video-update', {
                 roomId,
                 type: 'SEEK',
@@ -150,6 +166,7 @@ const RoomPage = () => {
                 payload: { url: newUrl }
             });
             setUrl(newUrl);
+            e.target.reset();
         }
     };
 
@@ -161,93 +178,169 @@ const RoomPage = () => {
         }
     };
 
+    const copyRoomLink = () => {
+        navigator.clipboard.writeText(window.location.href);
+        setCopied(true);
+        toast.success('Room link copied!');
+        setTimeout(() => setCopied(false), 2000);
+    };
+
     return (
-        <div className="min-h-screen bg-bg-dark flex flex-col">
+        <div className="h-screen bg-bg-dark flex flex-col overflow-hidden text-white font-outfit">
             {/* Header */}
-            <header className="h-16 border-b border-white/10 flex items-center justify-between px-6 bg-bg-card/50 backdrop-blur-md sticky top-0 z-50">
+            <header className="h-16 border-b border-white/5 flex items-center justify-between px-6 bg-bg-card/30 backdrop-blur-xl z-50 shadow-sm">
                 <div className="flex items-center gap-4">
-                    <h1 className="font-bold text-lg">Room: <span className="text-primary">{roomId}</span></h1>
-                    <div className="flex items-center gap-2 text-sm text-gray-400 bg-white/5 px-3 py-1 rounded-full">
-                        <Users size={14} />
-                        <span>{users.length || 1} Users</span>
+                    <button onClick={() => navigate('/')} className="hover:bg-white/5 p-2 rounded-lg transition-colors">
+                        <div className="flex items-center gap-2">
+                            <Tv className="text-primary" size={24} />
+                            <span className="font-bold text-lg tracking-tight hidden sm:block">WatchTogether</span>
+                        </div>
+                    </button>
+                    <div className="h-6 w-px bg-white/10 hidden sm:block" />
+                    <div className="flex items-center gap-2 bg-white/5 px-3 py-1.5 rounded-full border border-white/5">
+                        <div className={`w-2 h-2 rounded-full ${isConnected ? 'bg-green-500 animate-pulse' : 'bg-red-500'}`} />
+                        <span className="text-xs font-medium text-gray-300">{isConnected ? 'Live' : 'Disconnected'}</span>
                     </div>
-                    <div className={`w-2 h-2 rounded-full ${isConnected ? 'bg-green-500' : 'bg-red-500'}`} />
                 </div>
+
                 <div className="flex items-center gap-3">
-                    <form onSubmit={handleUrlChange} className="flex gap-2">
+                    <form onSubmit={handleUrlChange} className="hidden md:flex relative group">
+                        <LinkIcon size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-500 group-focus-within:text-primary transition-colors" />
                         <input
                             name="url"
-                            className="bg-white/5 border border-white/10 rounded-full px-4 py-1 text-sm w-64 text-white focus:outline-none focus:border-primary"
-                            placeholder="Paste video URL..."
+                            className="bg-black/20 border border-white/10 rounded-full pl-9 pr-4 py-1.5 text-sm w-64 lg:w-96 text-gray-200 focus:outline-none focus:border-primary/50 focus:ring-2 focus:ring-primary/20 transition-all placeholder:text-gray-600"
+                            placeholder="Paste YouTube, Twitch, Vimeo URL..."
                         />
-                        <Button variant="secondary" className="h-8 px-3 text-xs">
-                            Load
-                        </Button>
                     </form>
-                    <Button variant="secondary" className="h-9 px-4 text-sm">
-                        <Share2 size={16} />
-                        Invite
+                    
+                    <Button 
+                        variant="secondary" 
+                        onClick={copyRoomLink}
+                        className="h-9 px-3 text-xs gap-2 hidden sm:flex"
+                    >
+                        {copied ? <Check size={14} /> : <Copy size={14} />}
+                        {copied ? 'Copied' : 'Invite'}
+                    </Button>
+
+                    <Button 
+                        variant="secondary"
+                        onClick={() => setIsSidebarOpen(!isSidebarOpen)}
+                        className="h-9 w-9 p-0 flex items-center justify-center lg:hidden"
+                    >
+                        <MessageSquare size={18} />
                     </Button>
                 </div>
             </header>
 
-            <main className="flex-1 flex overflow-hidden">
+            <main className="flex-1 flex overflow-hidden relative">
                 {/* Video Section */}
-                <div className="flex-1 bg-black flex items-center justify-center relative group">
-                    <div className="w-full h-full max-h-[calc(100vh-4rem)] aspect-video">
-                        <ReactPlayer
-                            ref={playerRef}
-                            url={url}
-                            width="100%"
-                            height="100%"
-                            playing={playing}
-                            controls={true}
-                            onPlay={handlePlay}
-                            onPause={handlePause}
-                            onSeek={handleSeek}
-                            onProgress={({ playedSeconds }) => {
-                                // Optional: Periodic sync check could go here
-                            }}
-                            style={{ pointerEvents: 'auto' }} // Ensure controls are clickable
-                        />
+                <div className="flex-1 bg-black flex flex-col relative">
+                   <div className="absolute inset-0 bg-gradient-to-b from-black/50 via-transparent to-black/50 pointer-events-none z-10" />
+                    <div className="w-full h-full flex items-center justify-center p-4 lg:p-8">
+                        <div className="w-full max-w-6xl aspect-video bg-gray-900 rounded-2xl overflow-hidden shadow-2xl shadow-black ring-1 ring-white/10 relative z-0">
+                            <ReactPlayer
+                                ref={playerRef}
+                                url={url}
+                                width="100%"
+                                height="100%"
+                                playing={playing}
+                                controls={true}
+                                onPlay={handlePlay}
+                                onPause={handlePause}
+                                onSeek={handleSeek}
+                                config={{
+                                    youtube: {
+                                        playerVars: { showinfo: 1 }
+                                    }
+                                }}
+                            />
+                        </div>
                     </div>
                 </div>
 
                 {/* Chat Sidebar */}
-                <div className="w-80 border-l border-white/10 bg-bg-card flex flex-col">
-                    <div className="p-4 border-b border-white/10 font-medium flex items-center gap-2">
-                        <MessageSquare size={18} className="text-primary" />
-                        Chat
+                <motion.div 
+                    initial={false}
+                    animate={{ 
+                        width: isSidebarOpen ? 320 : 0,
+                        opacity: isSidebarOpen ? 1 : 0
+                    }}
+                    transition={{ type: "spring", stiffness: 300, damping: 30 }}
+                    className="border-l border-white/5 bg-bg-card/50 backdrop-blur-xl flex flex-col absolute right-0 top-0 bottom-0 z-40 lg:relative"
+                >
+                    {/* Sidebar Header */}
+                    <div className="p-4 border-b border-white/5 flex items-center justify-between min-w-[320px]">
+                        <div className="flex items-center gap-2">
+                            <Users size={16} className="text-primary" />
+                            <span className="font-medium text-sm">{users.length} Online</span>
+                        </div>
+                        <button 
+                            onClick={() => setIsSidebarOpen(false)}
+                            className="p-1 hover:bg-white/5 rounded-lg text-gray-400 hover:text-white transition-colors lg:hidden"
+                        >
+                            <ChevronRight size={18} />
+                        </button>
                     </div>
 
-                    <div className="flex-1 overflow-y-auto p-4 space-y-4">
-                        {messages.map((msg, i) => (
-                            <div key={i} className="flex flex-col gap-1">
-                                {msg.type === 'system' ? (
-                                    <span className="text-xs text-gray-500 text-center italic">{msg.content}</span>
-                                ) : (
-                                    <>
-                                        <span className="text-xs font-bold text-primary">{msg.username}</span>
-                                        <p className="text-sm text-gray-300 bg-white/5 p-2 rounded-lg rounded-tl-none">
+                    {/* Messages Area */}
+                    <div className="flex-1 overflow-y-auto p-4 space-y-4 min-w-[320px]" ref={chatContainerRef}>
+                        <AnimatePresence initial={false}>
+                            {messages.map((msg) => (
+                                <motion.div
+                                    key={msg.id || Math.random()}
+                                    initial={{ opacity: 0, y: 10, scale: 0.95 }}
+                                    animate={{ opacity: 1, y: 0, scale: 1 }}
+                                    className={cn(
+                                        "flex flex-col gap-1",
+                                        msg.type === 'system' ? "items-center my-2" : "items-start"
+                                    )}
+                                >
+                                    {msg.type === 'system' ? (
+                                        <span className="text-xs text-gray-500 bg-white/5 px-2 py-1 rounded-full border border-white/5">
                                             {msg.content}
-                                        </p>
-                                    </>
-                                )}
-                            </div>
-                        ))}
+                                        </span>
+                                    ) : (
+                                        <div className={cn("max-w-[85%]", msg.username === username ? "self-end items-end" : "self-start items-start")}>
+                                            <span className={cn(
+                                                "text-[10px] mb-1 block px-1 opacity-60",
+                                                msg.username === username ? "text-right" : "text-left"
+                                            )}>
+                                                {msg.username === username ? 'You' : msg.username}
+                                            </span>
+                                            <div className={cn(
+                                                "p-3 rounded-2xl text-sm leading-relaxed shadow-sm",
+                                                msg.username === username 
+                                                    ? "bg-primary text-white rounded-tr-none" 
+                                                    : "bg-white/10 text-gray-100 rounded-tl-none border border-white/5"
+                                            )}>
+                                                {msg.content}
+                                            </div>
+                                        </div>
+                                    )}
+                                </motion.div>
+                            ))}
+                        </AnimatePresence>
                     </div>
 
-                    <div className="p-4 border-t border-white/10">
-                        <form className="flex gap-2" onSubmit={handleSendMessage}>
-                            <Input
+                    {/* Input Area */}
+                    <div className="p-4 border-t border-white/5 min-w-[320px] bg-bg-card/80 backdrop-blur-xl">
+                        <form className="flex gap-2 relative" onSubmit={handleSendMessage}>
+                            <input
                                 placeholder="Type a message..."
                                 value={newMessage}
                                 onChange={(e) => setNewMessage(e.target.value)}
-                                className="flex-1"
+                                className="flex-1 bg-white/5 border border-white/10 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:border-primary/50 focus:bg-white/10 transition-all placeholder:text-gray-500 text-white"
                             />
+                            <button 
+                                type="submit"
+                                disabled={!newMessage.trim()}
+                                className="absolute right-2 top-1/2 -translate-y-1/2 p-1.5 bg-primary rounded-lg text-white hover:opacity-90 disabled:opacity-50 disabled:cursor-not-allowed transition-all"
+                            >
+                                <Send size={14} />
+                            </button>
                         </form>
                     </div>
-                </div>
+                </motion.div>
             </main>
         </div>
     );
