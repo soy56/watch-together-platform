@@ -300,13 +300,20 @@ const RoomPage = () => {
                                             {msg.content}
                                         </span>
                                     ) : (
-                                        <div className={cn("max-w-[85%]", msg.username === username ? "self-end items-end" : "self-start items-start")}>
-                                            <span className={cn(
-                                                "text-[10px] mb-1 block px-1 opacity-60",
-                                                msg.username === username ? "text-right" : "text-left"
-                                            )}>
-                                                {msg.username === username ? 'You' : msg.username}
-                                            </span>
+                                        <div className={cn("max-w-[85%] flex flex-col", msg.username === username ? "self-end items-end" : "self-start items-start")}>
+                                            <div className="flex items-center gap-2 mb-1 px-1">
+                                                <span className={cn(
+                                                    "text-[10px] opacity-60",
+                                                    msg.username === username ? "text-right" : "text-left"
+                                                )}>
+                                                    {msg.username === username ? 'You' : msg.username}
+                                                </span>
+                                                {msg.timestamp && (
+                                                    <span className="text-[9px] opacity-40">
+                                                        {new Date(msg.timestamp || Date.now()).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                                                    </span>
+                                                )}
+                                            </div>
                                             <div className={cn(
                                                 "p-3 rounded-2xl text-sm leading-relaxed shadow-sm",
                                                 msg.username === username 

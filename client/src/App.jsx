@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Routes, Route, useNavigate, Link } from 'react-router-dom';
-import { Play, Zap, Users, Shield, Globe, Film, LogOut, UserCircle } from 'lucide-react';
+import { Play, Zap, Users, Shield, Globe, Film, LogOut, UserCircle, Sun, Moon } from 'lucide-react';
 import { motion } from 'framer-motion';
 import { Toaster, toast } from 'react-hot-toast';
 import Button from './components/Button';
@@ -8,13 +8,16 @@ import Input from './components/Input';
 import RoomPage from './pages/RoomPage';
 import { SignUp } from './pages/SignUp';
 import { SignIn } from './pages/SignIn';
+import { ProfilePage } from './pages/ProfilePage';
 import { useAuth } from './contexts/AuthContext';
+import { useTheme } from './contexts/ThemeContext';
 
 function LandingPage() {
   const [roomId, setRoomId] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   const navigate = useNavigate();
   const { user, signOut } = useAuth();
+  const { theme, toggleTheme } = useTheme();
 
   const handleCreateRoom = async () => {
     setIsLoading(true);
@@ -62,7 +65,7 @@ function LandingPage() {
   };
 
   return (
-    <div className="min-h-screen flex flex-col items-center justify-center relative overflow-hidden bg-bg-dark text-white font-outfit">
+    <div className="min-h-screen flex flex-col items-center justify-center relative overflow-hidden bg-bg-dark text-[color:var(--text-main)] font-outfit transition-colors duration-300">
       {/* Background Effects */}
       <div className="absolute top-[-20%] left-[-10%] w-[500px] h-[500px] bg-primary opacity-20 blur-[120px] rounded-full pointer-events-none animate-pulse" />
       <div className="absolute bottom-[-20%] right-[-10%] w-[500px] h-[500px] bg-secondary opacity-20 blur-[120px] rounded-full pointer-events-none animate-pulse" style={{ animationDelay: '2s' }} />
@@ -78,23 +81,37 @@ function LandingPage() {
             <div className="w-10 h-10 bg-gradient-to-br from-primary to-accent rounded-xl flex items-center justify-center shadow-lg shadow-primary/30">
               <Play className="text-white fill-current" size={20} />
             </div>
-            <span className="text-2xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-white to-gray-400">WatchTogether</span>
+            <span className="text-2xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-white via-gray-400 to-gray-500 dark:from-white dark:to-gray-400">WatchTogether</span>
           </motion.div>
           
           <motion.nav 
             initial={{ opacity: 0, x: 20 }}
             animate={{ opacity: 1, x: 0 }}
-            className="hidden md:flex gap-4 items-center text-sm font-medium text-gray-400"
+            className="hidden md:flex gap-4 items-center text-sm font-medium text-[color:var(--text-muted)]"
           >
-            <a href="#" className="hover:text-white transition-colors">How it works</a>
-            <a href="#" className="hover:text-white transition-colors">Features</a>
+            <a href="#" className="hover:text-[color:var(--text-main)] transition-colors">How it works</a>
+            <a href="#" className="hover:text-[color:var(--text-main)] transition-colors">Features</a>
+            
+            <button
+              onClick={toggleTheme}
+              className="p-2 rounded-lg hover:bg-white/5 dark:hover:bg-white/5 transition-colors"
+              aria-label="Toggle theme"
+            >
+              {theme === 'dark' ? (
+                <Sun size={18} className="text-yellow-500" />
+              ) : (
+                <Moon size={18} className="text-indigo-600" />
+              )}
+            </button>
             
             {user ? (
               <div className="flex items-center gap-3 ml-4">
-                <div className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-white/5 border border-white/10">
-                  <UserCircle size={16} className="text-primary" />
-                  <span className="text-white text-xs">{user.user_metadata?.username || user.email}</span>
-                </div>
+                <Link to="/profile">
+                  <div className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-white/5 border border-[color:var(--border)] hover:bg-white/10 transition-colors cursor-pointer">
+                    <UserCircle size={16} className="text-primary" />
+                    <span className="text-[color:var(--text-main)] text-xs">{user.user_metadata?.username || user.email}</span>
+                  </div>
+                </Link>
                 <Button 
                   variant="secondary" 
                   className="h-9 px-4 text-xs"
@@ -288,9 +305,9 @@ function LandingPage() {
         position="bottom-right"
         toastOptions={{
             style: {
-                background: '#1a1b26',
-                color: '#fff',
-                border: '1px solid rgba(255,255,255,0.1)',
+                background: theme === 'dark' ? '#1a1b26' : '#ffffff',
+                color: theme === 'dark' ? '#fff' : '#0f172a',
+                border: `1px solid ${theme === 'dark' ? 'rgba(255,255,255,0.1)' : 'rgba(0,0,0,0.1)'}`,
             },
         }}
       />
@@ -305,6 +322,7 @@ function App() {
       <Route path="/room/:roomId" element={<RoomPage />} />
       <Route path="/signup" element={<SignUp />} />
       <Route path="/signin" element={<SignIn />} />
+      <Route path="/profile" element={<ProfilePage />} />
     </Routes>
   );
 }
