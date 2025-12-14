@@ -202,9 +202,9 @@ const RoomPage = () => {
             return;
         }
 
-        const maxSize = 500 * 1024 * 1024;
+        const maxSize = 3 * 1024 * 1024 * 1024;
         if (file.size > maxSize) {
-            toast.error('File size must be less than 500MB');
+            toast.error('File size must be less than 3GB');
             return;
         }
 
