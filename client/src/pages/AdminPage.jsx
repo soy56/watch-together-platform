@@ -48,26 +48,36 @@ export function AdminPage() {
   }
 
   const fetchData = async () => {
-    const { data: { session } } = await supabase.auth.getSession()
-    if (!session) return
+    try {
+      const { data: { session } } = await supabase.auth.getSession()
+      if (!session) {
+        console.warn('No active session in admin page')
+        return
+      }
 
-    const headers = {
-      'Authorization': `Bearer ${session.access_token}`,
-      'Content-Type': 'application/json'
-    }
+      const headers = {
+        'Authorization': `Bearer ${session.access_token}`,
+        'Content-Type': 'application/json'
+      }
 
-    if (activeTab === 'rooms') {
-      const res = await fetch('http://localhost:3001/api/admin/rooms', { headers })
-      const data = await res.json()
-      setRooms(data.rooms || [])
-    } else if (activeTab === 'users') {
-      const res = await fetch('http://localhost:3001/api/admin/users', { headers })
-      const data = await res.json()
-      setUsers(data.users || [])
-    } else if (activeTab === 'actions') {
-      const res = await fetch('http://localhost:3001/api/admin/actions', { headers })
-      const data = await res.json()
-      setActions(data.actions || [])
+      if (activeTab === 'rooms') {
+        const res = await fetch('http://localhost:3001/api/admin/rooms', { headers })
+        if (!res.ok) throw new Error('Failed to fetch rooms')
+        const data = await res.json()
+        setRooms(data.rooms || [])
+      } else if (activeTab === 'users') {
+        const res = await fetch('http://localhost:3001/api/admin/users', { headers })
+        if (!res.ok) throw new Error('Failed to fetch users')
+        const data = await res.json()
+        setUsers(data.users || [])
+      } else if (activeTab === 'actions') {
+        const res = await fetch('http://localhost:3001/api/admin/actions', { headers })
+        if (!res.ok) throw new Error('Failed to fetch actions')
+        const data = await res.json()
+        setActions(data.actions || [])
+      }
+    } catch (error) {
+      console.error('Error fetching admin data:', error)
     }
   }
 
