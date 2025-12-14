@@ -210,20 +210,45 @@ const RoomPage = () => {
 
         setIsUploading(true);
         setUploadProgress(0);
-        toast.loading('Uploading video...', { id: 'upload' });
+        
+        const uploadToastId = toast.loading('Uploading video... 0%', { id: 'upload' });
 
         try {
             const fileExt = file.name.split('.').pop();
             const fileName = `${user?.id || 'anonymous'}/${roomId}/${Date.now()}.${fileExt}`;
 
-            const { data, error } = await supabase.storage
-                .from('room-videos')
-                .upload(fileName, file, {
-                    cacheControl: '3600',
-                    upsert: false
-                });
+            const xhr = new XMLHttpRequest();
+            
+            xhr.upload.addEventListener('progress', (e) => {
+                if (e.lengthComputable) {
+                    const percentComplete = Math.round((e.loaded / e.total) * 100);
+                    setUploadProgress(percentComplete);
+                    toast.loading(`Uploading video... ${percentComplete}%`, { id: 'upload' });
+                }
+            });
 
-            if (error) throw error;
+            const uploadPromise = new Promise((resolve, reject) => {
+                xhr.addEventListener('load', () => {
+                    if (xhr.status >= 200 && xhr.status < 300) {
+                        resolve(JSON.parse(xhr.responseText));
+                    } else {
+                        reject(new Error(`Upload failed with status ${xhr.status}`));
+                    }
+                });
+                xhr.addEventListener('error', () => reject(new Error('Upload failed')));
+                xhr.addEventListener('abort', () => reject(new Error('Upload cancelled')));
+            });
+
+            const { data: { session } } = await supabase.auth.getSession();
+            const token = session?.access_token;
+
+            xhr.open('POST', `${supabase.supabaseUrl}/storage/v1/object/room-videos/${fileName}`);
+            xhr.setRequestHeader('Authorization', `Bearer ${token}`);
+            xhr.setRequestHeader('Content-Type', file.type);
+            xhr.setRequestHeader('x-upsert', 'false');
+            xhr.send(file);
+
+            await uploadPromise;
 
             const { data: { publicUrl } } = supabase.storage
                 .from('room-videos')
@@ -300,7 +325,7 @@ const RoomPage = () => {
                         {isUploading ? (
                             <>
                                 <div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
-                                Uploading...
+                                {uploadProgress}%
                             </>
                         ) : (
                             <>
